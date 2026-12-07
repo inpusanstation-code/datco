@@ -81,3 +81,25 @@ tail -1 experiments/runs.jsonl       # 무작위 점수 PR-AUC 0.036 ≈ 고장 
 uv run pytest -q    # 24 passed (가짜 서버/가짜 CLI 로 요청 형식 검사)
 ```
 - 실제 호출(구독 CLI, Gemini, Ollama, llama.cpp)은 Dan 컴퓨터에서 확인 필요. 개발 환경에는 키·로컬 서버가 없다.
+
+---
+
+## 2026-12-07 (월) · 추가 · Windows 에서 claude-cli 실패 수정
+
+### 무엇을
+- 증상: Dan의 Windows(PowerShell 5)에서 `FileNotFoundError: [WinError 2]`.
+- 원인: npm 으로 설치한 claude 는 `claude.cmd` 다. Python subprocess 에 `"claude"` 만 주면 Windows 는 `.cmd` 를 붙여 찾지 않는다. 게다가 같은 폴더에 확장자 없는 `claude`(셸 스크립트)도 있어서 그걸 잡으면 또 실패한다.
+- 수정: `resolve_binary()` 가 Windows 에서 `.exe → .cmd → .bat` 순으로 전체 경로를 찾음. `MQC_CLAUDE_BIN` 으로 직접 지정 가능. 못 찾으면 해결법을 알려 주는 오류.
+- 함께 고친 것: 출력 인코딩 UTF-8 고정(cp949 로 읽으면 한국어 깨짐), 시스템 프롬프트를 인자 대신 임시 파일로 전달(.cmd 는 cmd.exe 를 거쳐 `& | "` 가 명령을 깨뜨릴 수 있음), `mqc ask` 오류를 긴 traceback 대신 한 줄로.
+- README 에 PowerShell 명령 추가 (`&&`, `VAR=값 명령` 은 PowerShell 5 에서 안 됨).
+
+### 왜
+- 개발 환경(리눅스)과 Dan 환경(Windows)이 달라서 생긴 문제. 테스트가 리눅스에서만 돌아 못 잡았다.
+
+### 확인 방법
+- `uv run pytest -q` → 27 passed. Dan 실제 폴더 구조(`claude` + `claude.cmd`)를 흉내 낸 테스트 추가.
+- Dan PC 에서 `uv run mqc ask "안녕"` 재확인 필요.
+
+### 실패 / 교훈
+- 이 수정 중간 커밋 하나(e4902d0)는 테스트 1개가 실패한 상태로 푸시됐다. 다음부터 커밋 전에 pytest 를 반드시 돌린다.
+- CI 에 windows-latest 를 추가해 같은 종류의 문제를 미리 잡게 했다.

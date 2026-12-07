@@ -57,6 +57,8 @@ $env:MQC_LLM_PROVIDER = "llamacpp"; Remove-Item Env:MQC_LLM_MODEL -ErrorAction S
 ```
 `$env:` 로 넣은 값은 그 PowerShell 창을 닫으면 사라진다.
 
+`claude` 를 못 찾는다는 오류가 나면 `(Get-Command claude.cmd).Source` 로 경로를 확인해 `$env:MQC_CLAUDE_BIN` 에 넣는다.
+
 - 로컬 서버 주소가 기본값과 다르면 `MQC_LOCAL_URL` 로 바꾼다.
 - **`claude-cli` 한계**: 구독 사용량 제한이 있어 질문 수백 개를 도는 대량 평가에는 맞지 않는다. 호출마다 CLI 를 새로 띄워 몇 초씩 걸린다. 개발·데모용으로 쓰고, 대량 평가는 API 나 로컬 모델로 돌린다. 환경에 `ANTHROPIC_API_KEY` 가 있어도 이 provider 는 그것을 빼고 실행해서 구독으로만 돈다. 파일·명령 도구는 모두 끈 상태(`--tools ""`)로 부른다.
 

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
-from mqc.llm import LLMRequest, Message, get_provider
+from mqc.llm import LLMError, LLMRequest, Message, get_provider
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -17,8 +18,11 @@ def main(argv: list[str] | None = None) -> None:
     args = p.parse_args(argv)
 
     if args.cmd == "ask":
-        llm = get_provider(args.provider, args.model)
-        r = llm.generate(LLMRequest(messages=[Message("user", args.question)]))
+        try:
+            llm = get_provider(args.provider, args.model)
+            r = llm.generate(LLMRequest(messages=[Message("user", args.question)]))
+        except LLMError as e:  # 긴 traceback 대신 원인과 해결법만 보여 준다
+            sys.exit(f"오류: {e}")
         print(r.text)
         print(
             f"\n[{r.provider}/{r.model}] in={r.usage.input_tokens} "

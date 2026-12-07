@@ -153,12 +153,18 @@ def test_claude_cli_provider_builds_safe_command_and_parses_json(monkeypatch):
         }
         return SimpleNamespace(returncode=0, stdout=json.dumps(out), stderr="")
 
-    p = ClaudeCLIProvider(model="opus", runner=runner)
+    def runner_reading_file(cmd, **kw):
+        path = cmd[cmd.index("--system-prompt-file") + 1]
+        with open(path, encoding="utf-8") as f:
+            seen["system"] = f.read()
+        return runner(cmd, **kw)
+
+    p = ClaudeCLIProvider(model="opus", runner=runner_reading_file)
     r = p.generate(REQ)
     cmd = seen["cmd"]
     assert cmd[:2] == ["claude", "-p"]
     assert cmd[cmd.index("--tools") + 1] == ""  # 도구 전부 끔
-    assert cmd[cmd.index("--system-prompt") + 1] == "근거를 인용하라"
+    assert seen["system"] == "근거를 인용하라"  # 시스템 프롬프트는 파일로 전달
     assert cmd[cmd.index("--model") + 1] == "opus"
     assert seen["input"] == "공구 마모 기준은?"
     assert "ANTHROPIC_API_KEY" not in seen["env"]  # 구독으로 돌게 키를 뺀다
@@ -198,3 +204,36 @@ def test_local_presets(monkeypatch):
     assert lc.name == "llamacpp" and lc.base_url == "http://localhost:8080/v1"
     monkeypatch.setenv("MQC_LOCAL_URL", "http://gpu-box:9000/v1")
     assert get_provider("llamacpp").base_url == "http://gpu-box:9000/v1"
+
+
+def test_resolve_binary_uses_full_windows_path(monkeypatch):
+    from mqc.llm import claude_cli
+
+    win = r"C:\Users\user\AppData\Roaming\npm\claude.cmd"
+    monkeypatch.delenv("MQC_CLAUDE_BIN", raising=False)
+    monkeypatch.setattr(claude_cli.shutil, "which", lambda n: win if n == "claude" else None)
+    assert claude_cli.resolve_binary() == win
+
+
+def test_resolve_binary_respects_env_and_explains_failure(monkeypatch):
+    from mqc.llm import claude_cli
+
+    custom = r"D:\tools\claude.exe"
+    monkeypatch.setenv("MQC_CLAUDE_BIN", custom)
+    monkeypatch.setattr(claude_cli.shutil, "which", lambda n: n if n == custom else None)
+    assert claude_cli.resolve_binary() == custom
+    monkeypatch.setattr(claude_cli.shutil, "which", lambda n: None)
+    with pytest.raises(LLMError, match="MQC_CLAUDE_BIN"):
+        claude_cli.resolve_binary()
+
+
+def test_resolve_binary_prefers_cmd_over_extensionless_on_windows(monkeypatch):
+    """Dan 의 실제 환경: npm 폴더에 'claude'(셸 스크립트)와 'claude.cmd' 가 같이 있다."""
+    from mqc.llm import claude_cli
+
+    npm = "C:\\Users\\user\\AppData\\Roaming\\npm\\"
+    files = {"claude": npm + "claude", "claude.cmd": npm + "claude.cmd"}
+    monkeypatch.delenv("MQC_CLAUDE_BIN", raising=False)
+    monkeypatch.setattr(claude_cli.os, "name", "nt")
+    monkeypatch.setattr(claude_cli.shutil, "which", lambda n: files.get(n))
+    assert claude_cli.resolve_binary() == npm + "claude.cmd"

@@ -19,6 +19,30 @@ import time
 from .base import LLMError, LLMRequest, LLMResponse, Usage
 
 
+def resolve_binary(binary: str | None = None) -> str:
+    """claude 실행 파일의 전체 경로를 찾는다.
+
+    Windows 에서 npm 으로 설치하면 `claude.cmd`, 네이티브 설치는 `claude.exe` 다.
+    subprocess 에 그냥 "claude" 를 주면 Windows 는 확장자를 붙여 찾지 않아 실패한다(WinError 2).
+    그래서 shutil.which 로 PATH 와 PATHEXT(.cmd/.exe)를 따져 실제 경로를 얻는다.
+    """
+    name = binary or os.getenv("MQC_CLAUDE_BIN") or "claude"
+    found = None
+    if os.name == "nt" and not os.path.splitext(name)[1]:
+        # npm 폴더에는 확장자 없는 'claude'(셸 스크립트)도 있다 → 실행 가능한 쪽을 먼저 찾는다.
+        for ext in (".exe", ".cmd", ".bat"):
+            found = shutil.which(name + ext)
+            if found:
+                break
+    found = found or shutil.which(name)
+    if found is None:
+        raise LLMError(
+            f"claude 실행 파일을 찾지 못했습니다 ({name!r}). PATH 에 없다면 전체 경로를 "
+            "MQC_CLAUDE_BIN 에 지정하세요. PowerShell 에서 경로 확인: (Get-Command claude).Source"
+        )
+    return found
+
+
 def _to_prompt(request: LLMRequest) -> str:
     """대화 여러 턴을 CLI 에 줄 글 하나로 펼친다 (마지막이 사용자 질문)."""
     if len(request.messages) == 1:
@@ -34,7 +58,7 @@ class ClaudeCLIProvider:
     def __init__(
         self,
         model: str | None = None,  # 예: "opus", "sonnet". None 이면 CLI 기본값
-        binary: str = "claude",
+        binary: str | None = None,  # None 이면 MQC_CLAUDE_BIN 또는 PATH 의 claude
         timeout_s: float = 300.0,
         runner=subprocess.run,
     ) -> None:
@@ -44,9 +68,9 @@ class ClaudeCLIProvider:
         self.timeout_s = timeout_s
         self._run = runner
 
-    def _command(self, request: LLMRequest) -> list[str]:
+    def _command(self, binary: str, system_file: str | None) -> list[str]:
         cmd = [
-            self.binary,
+            binary,
             "-p",
             "--output-format",
             "json",
@@ -57,21 +81,16 @@ class ClaudeCLIProvider:
             "--no-session-persistence",  # 대화 기록을 디스크에 남기지 않는다
             "--strict-mcp-config",  # 개인 MCP 서버를 불러오지 않는다
         ]
-        if request.system:
-            cmd += ["--system-prompt", request.system]
+        if system_file:
+            # 인자로 직접 넘기지 않고 파일로: Windows 의 claude.cmd 는 cmd.exe 를 거치는데,
+            # 프롬프트에 & | " 같은 글자가 있으면 명령이 깨질 수 있다.
+            cmd += ["--system-prompt-file", system_file]
         if self._model_arg:
             cmd += ["--model", self._model_arg]
         return cmd
 
     def generate(self, request: LLMRequest) -> LLMResponse:
-        binary = self.binary
-        if self._run is subprocess.run:
-            # Windows 에서는 claude.cmd / claude.exe 처럼 확장자가 붙어 있어 전체 경로로 찾아 둔다.
-            binary = shutil.which(self.binary)
-            if binary is None:
-                raise LLMError(
-                    "`claude` 명령이 없습니다. Claude Code 설치 후 `claude` 로 로그인하세요"
-                )
+        binary = self.binary if self._run is not subprocess.run else resolve_binary(self.binary)
         env = dict(os.environ)
         # API 키가 환경에 있으면 CLI 가 구독 대신 API 과금을 쓴다 → 일부러 뺀다.
         env.pop("ANTHROPIC_API_KEY", None)
@@ -79,11 +98,17 @@ class ClaudeCLIProvider:
         try:
             # 빈 임시 폴더에서 실행: 레포의 CLAUDE.md 등이 답에 섞이지 않게.
             with tempfile.TemporaryDirectory() as cwd:
+                system_file = None
+                if request.system:
+                    system_file = os.path.join(cwd, "system.txt")
+                    with open(system_file, "w", encoding="utf-8") as f:
+                        f.write(request.system)
                 proc = self._run(
-                    [binary, *self._command(request)[1:]],
+                    self._command(binary or "claude", system_file),
                     input=_to_prompt(request),  # 긴 문서도 넣을 수 있게 표준입력으로
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",  # Windows 기본(cp949)으로 읽으면 한국어가 깨진다
                     timeout=self.timeout_s,
                     env=env,
                     cwd=cwd,
