@@ -12,6 +12,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 UCI_ZIP_URL = (
@@ -61,7 +62,7 @@ def sha256(path: Path) -> str:
 
 def load(path: Path = DEFAULT_PATH, strict: bool = True) -> pd.DataFrame:
     """CSV 를 읽고 열 이름을 바꾼 뒤, 데이터가 기대와 맞는지 검사한다."""
-    df = pd.read_csv(path)
+    df = pd.read_csv(path, encoding="utf-8-sig")  # 엑셀 등에서 저장하면 맨 앞에 BOM 이 붙기도 한다
     missing = set(COLUMNS) - set(df.columns)
     if missing:
         raise DataValidationError(f"열이 없습니다: {sorted(missing)}")
@@ -100,3 +101,22 @@ def label_quirks(df: pd.DataFrame) -> dict[str, int]:
         "mode_without_failure": int(((df["failure"] == 0) & (any_mode == 1)).sum()),
         **{f"n_{m}": int(df[m].sum()) for m in FAILURE_MODES},
     }
+
+
+def add_physics_features(df: pd.DataFrame) -> pd.DataFrame:
+    """물리적으로 의미 있는 파생 변수.
+
+    - temp_diff_k: 공정 온도 - 공기 온도 (열이 얼마나 잘 빠지나)
+    - power_w: 토크 x 각속도 = 기계가 쓰는 동력(와트)
+    - strain_min_nm: 공구 마모 x 토크 (닳은 공구에 걸리는 부담)
+    """
+    out = df.copy()
+    out["temp_diff_k"] = out["process_temp_k"] - out["air_temp_k"]
+    out["power_w"] = out["torque_nm"] * out["rpm"] * 2 * np.pi / 60
+    out["strain_min_nm"] = out["tool_wear_min"] * out["torque_nm"]
+    return out
+
+
+# 모델 입력에서 빼야 하는 열: 행 번호/제품 번호는 '언제 만들어졌나'를 몰래 알려 준다.
+ID_COLS = ["udi", "product_id"]
+LABEL_COLS = ["failure", *FAILURE_MODES]
