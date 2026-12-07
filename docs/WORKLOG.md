@@ -103,3 +103,5 @@ uv run pytest -q    # 24 passed (가짜 서버/가짜 CLI 로 요청 형식 검�
 ### 실패 / 교훈
 - 이 수정 중간 커밋 하나(e4902d0)는 테스트 1개가 실패한 상태로 푸시됐다. 다음부터 커밋 전에 pytest 를 반드시 돌린다.
 - CI 에 windows-latest 를 추가해 같은 종류의 문제를 미리 잡게 했다.
+- ✅ 확인 완료 (12/7 15:42 KST): Dan PC(Windows, PowerShell 5)에서 `claude-cli` 실제 호출 성공.
+  `[claude-cli/claude-opus-5-5] in=2 out=23 2.11s stop=end_turn` → 구독 경로가 실제로 동작함을 검증.
