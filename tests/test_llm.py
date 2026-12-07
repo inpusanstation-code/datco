@@ -162,6 +162,7 @@ def test_claude_cli_provider_builds_safe_command_and_parses_json(monkeypatch):
     assert cmd[cmd.index("--model") + 1] == "opus"
     assert seen["input"] == "공구 마모 기준은?"
     assert "ANTHROPIC_API_KEY" not in seen["env"]  # 구독으로 돌게 키를 뺀다
+    assert seen["encoding"] == "utf-8"
     assert r.text == "200분" and r.model == "claude-opus-5-5" and r.usage.output_tokens == 2
 
 

@@ -35,6 +35,28 @@ uv run python scripts/download_data.py          # AI4I 2020 (UCI, CC BY 4.0)
 | `local` | 그 밖의 OpenAI 호환 서버 (vLLM 등) | 서버 실행 | `MQC_LLM_PROVIDER=local MQC_LLM_MODEL=... MQC_LOCAL_URL=http://host:8000/v1 uv run mqc ask "안녕"` |
 | `fake` | 테스트용, 네트워크 없음 | 없음 | `MQC_LLM_PROVIDER=fake uv run mqc ask "안녕"` |
 
+### Windows PowerShell 에서
+PowerShell 5 는 `&&` 와 `VAR=값 명령` 형식을 지원하지 않는다. 환경 변수는 `$env:` 로 먼저 넣고 실행한다.
+```powershell
+git pull; uv sync --all-extras
+
+# Claude 구독
+$env:MQC_LLM_PROVIDER = "claude-cli"; uv run mqc ask "안녕"
+
+# Gemini: 키를 화면·기록에 남기지 않고 이 창에서만 쓰기
+$k = Read-Host "GEMINI_API_KEY" -AsSecureString
+$env:GEMINI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($k))
+$env:MQC_LLM_PROVIDER = "gemini"; uv run mqc ask "안녕"
+
+# Ollama
+ollama pull qwen3:8b
+$env:MQC_LLM_PROVIDER = "ollama"; $env:MQC_LLM_MODEL = "qwen3:8b"; uv run mqc ask "안녕"
+
+# llama.cpp (다른 창에서: llama-server -m 모델.gguf --port 8080)
+$env:MQC_LLM_PROVIDER = "llamacpp"; Remove-Item Env:MQC_LLM_MODEL -ErrorAction SilentlyContinue; uv run mqc ask "안녕"
+```
+`$env:` 로 넣은 값은 그 PowerShell 창을 닫으면 사라진다.
+
 - 로컬 서버 주소가 기본값과 다르면 `MQC_LOCAL_URL` 로 바꾼다.
 - **`claude-cli` 한계**: 구독 사용량 제한이 있어 질문 수백 개를 도는 대량 평가에는 맞지 않는다. 호출마다 CLI 를 새로 띄워 몇 초씩 걸린다. 개발·데모용으로 쓰고, 대량 평가는 API 나 로컬 모델로 돌린다. 환경에 `ANTHROPIC_API_KEY` 가 있어도 이 provider 는 그것을 빼고 실행해서 구독으로만 돈다. 파일·명령 도구는 모두 끈 상태(`--tools ""`)로 부른다.
 

@@ -64,8 +64,14 @@ class ClaudeCLIProvider:
         return cmd
 
     def generate(self, request: LLMRequest) -> LLMResponse:
-        if self._run is subprocess.run and shutil.which(self.binary) is None:
-            raise LLMError("`claude` 명령이 없습니다. Claude Code 설치 후 `claude` 로 로그인하세요")
+        binary = self.binary
+        if self._run is subprocess.run:
+            # Windows 에서는 claude.cmd / claude.exe 처럼 확장자가 붙어 있어 전체 경로로 찾아 둔다.
+            binary = shutil.which(self.binary)
+            if binary is None:
+                raise LLMError(
+                    "`claude` 명령이 없습니다. Claude Code 설치 후 `claude` 로 로그인하세요"
+                )
         env = dict(os.environ)
         # API 키가 환경에 있으면 CLI 가 구독 대신 API 과금을 쓴다 → 일부러 뺀다.
         env.pop("ANTHROPIC_API_KEY", None)
@@ -74,7 +80,7 @@ class ClaudeCLIProvider:
             # 빈 임시 폴더에서 실행: 레포의 CLAUDE.md 등이 답에 섞이지 않게.
             with tempfile.TemporaryDirectory() as cwd:
                 proc = self._run(
-                    self._command(request),
+                    [binary, *self._command(request)[1:]],
                     input=_to_prompt(request),  # 긴 문서도 넣을 수 있게 표준입력으로
                     capture_output=True,
                     text=True,
