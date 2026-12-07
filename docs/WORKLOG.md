@@ -61,3 +61,23 @@ tail -1 experiments/runs.jsonl       # 무작위 점수 PR-AUC 0.036 ≈ 고장 
 ### 막힌 것 / 실패
 - 작업 폴더를 옮겼더니 가상환경(.venv)이 옛 경로를 가리켜 `import mqc` 실패. `.venv` 삭제 후 `uv sync`로 해결. (교훈: uv 가상환경은 경로에 묶여 있다)
 - 받은 CSV 맨 앞에 BOM(보이지 않는 표시 문자)이 있었음 → 로더에 `encoding="utf-8-sig"` 명시.
+
+---
+
+## 2026-12-07 (월) · 추가 · LLM provider 4종 추가 (Dan 요청)
+
+### 무엇을
+- `claude-cli`: 로컬 Claude Code CLI 를 `claude -p --output-format json` 으로 불러 **구독으로, API 키 없이** 사용. 도구 전부 끔, 세션 기록 안 남김, 빈 임시 폴더에서 실행, 환경의 `ANTHROPIC_API_KEY` 는 빼고 실행.
+- `gemini`: Gemini 의 OpenAI 호환 주소를 써서 기존 `OpenAICompatProvider` 를 재사용. 키는 `GEMINI_API_KEY` 환경 변수에서만.
+- `ollama`, `llamacpp`: 기본 주소(11434, 8080)가 잡힌 프리셋. `MQC_LOCAL_URL` 로 덮어쓰기 가능.
+- README 키 입력법을 `read -rs` / `ant auth login` 으로 변경 (명령어에 키를 쓰면 셸 기록에 남음).
+
+### 왜
+- Dan이 API 키 없이 먼저 돌려 보고 싶어 함 → 구독 CLI 경로. 다만 사용량 제한 때문에 대량 평가용은 아님 (README 에 명시).
+- D1에 만든 provider 인터페이스 덕분에 **나머지 코드는 한 줄도 안 바뀌었다**. Gemini 는 파일 1개(약 40줄), Ollama/llama.cpp 는 설정 몇 줄.
+
+### 확인 방법
+```bash
+uv run pytest -q    # 24 passed (가짜 서버/가짜 CLI 로 요청 형식 검사)
+```
+- 실제 호출(구독 CLI, Gemini, Ollama, llama.cpp)은 Dan 컴퓨터에서 확인 필요. 개발 환경에는 키·로컬 서버가 없다.

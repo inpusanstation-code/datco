@@ -28,8 +28,8 @@ class OpenAICompatProvider:
     ) -> None:
         self.model = model
         self.base_url = base_url.rstrip("/")
-        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-        self._client = client or httpx.Client(timeout=timeout_s, headers=headers)
+        self._headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        self._client = client or httpx.Client(timeout=timeout_s)
 
     def generate(self, request: LLMRequest) -> LLMResponse:
         messages = []
@@ -40,13 +40,15 @@ class OpenAICompatProvider:
 
         start = time.perf_counter()
         try:
-            r = self._client.post(f"{self.base_url}/chat/completions", json=payload)
+            r = self._client.post(
+                f"{self.base_url}/chat/completions", json=payload, headers=self._headers
+            )
             r.raise_for_status()
             data = r.json()
             choice = data["choices"][0]
             text = choice["message"]["content"] or ""
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as e:
-            raise LLMError(f"로컬 모델 호출 실패 ({self.base_url}): {e}") from e
+            raise LLMError(f"{self.name} 호출 실패 ({self.base_url}): {e}") from e
         latency = time.perf_counter() - start
 
         usage = data.get("usage") or {}

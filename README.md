@@ -19,17 +19,24 @@
 uv sync --all-extras
 uv run pytest -q
 uv run python scripts/download_data.py          # AI4I 2020 (UCI, CC BY 4.0)
-
-# LLM 선택: claude(기본) | local | fake
-# Claude 자격 증명: 키를 명령어나 파일에 직접 쓰지 않는다 (셸 기록·git 에 남을 수 있음)
-ant auth login                                  # 권장: 브라우저 로그인, 키 없음
-# 또는 키를 화면·기록에 남기지 않고 이 터미널에만 넣기:
-#   read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
-uv run mqc ask "밀링 공구 마모 고장이란?"
-
-MQC_LLM_PROVIDER=local MQC_LLM_MODEL=qwen3-8b MQC_LOCAL_URL=http://localhost:8080/v1 \
-  uv run mqc ask "밀링 공구 마모 고장이란?"
 ```
+
+## LLM 고르기
+`MQC_LLM_PROVIDER` 하나로 바꾼다. 코드는 그대로다.
+**키는 명령어·파일에 직접 쓰지 않는다** (셸 기록과 git 에 남을 수 있음). `read -rs` 로 넣으면 화면에도 기록에도 안 남고 그 터미널에서만 유효하다.
+
+| provider | 무엇 | 준비 | 실행 예 |
+|---|---|---|---|
+| `claude-cli` | Claude 구독(Pro/Max)으로, API 키 없이 | Claude Code 설치 후 `claude` 로 로그인 | `MQC_LLM_PROVIDER=claude-cli uv run mqc ask "안녕"` |
+| `claude` (기본) | Claude API (`claude-opus-5-5`) | `ant auth login` 또는 `read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY` | `uv run mqc ask "안녕"` |
+| `gemini` | Gemini API (`gemini-3.8-flash`) | `read -rs GEMINI_API_KEY && export GEMINI_API_KEY` | `MQC_LLM_PROVIDER=gemini uv run mqc ask "안녕"` |
+| `ollama` | 로컬 Ollama (`localhost:11434`) | `ollama pull qwen3:8b` (서버가 안 떠 있으면 `ollama serve`) | `MQC_LLM_PROVIDER=ollama MQC_LLM_MODEL=qwen3:8b uv run mqc ask "안녕"` |
+| `llamacpp` | 로컬 llama.cpp (`localhost:8080`) | `llama-server -m 모델.gguf --port 8080` | `MQC_LLM_PROVIDER=llamacpp uv run mqc ask "안녕"` |
+| `local` | 그 밖의 OpenAI 호환 서버 (vLLM 등) | 서버 실행 | `MQC_LLM_PROVIDER=local MQC_LLM_MODEL=... MQC_LOCAL_URL=http://host:8000/v1 uv run mqc ask "안녕"` |
+| `fake` | 테스트용, 네트워크 없음 | 없음 | `MQC_LLM_PROVIDER=fake uv run mqc ask "안녕"` |
+
+- 로컬 서버 주소가 기본값과 다르면 `MQC_LOCAL_URL` 로 바꾼다.
+- **`claude-cli` 한계**: 구독 사용량 제한이 있어 질문 수백 개를 도는 대량 평가에는 맞지 않는다. 호출마다 CLI 를 새로 띄워 몇 초씩 걸린다. 개발·데모용으로 쓰고, 대량 평가는 API 나 로컬 모델로 돌린다. 환경에 `ANTHROPIC_API_KEY` 가 있어도 이 provider 는 그것을 빼고 실행해서 구독으로만 돈다. 파일·명령 도구는 모두 끈 상태(`--tools ""`)로 부른다.
 
 ## 데이터
 [data/README.md](data/README.md) 참고. 공개 데이터와 직접 작성한 가상 문서만 사용한다.
