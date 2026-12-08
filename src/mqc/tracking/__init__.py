@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_LOG = Path("experiments/runs.jsonl")
+RESULT_PATHS = ("experiments", "docs/results", "docs/DATA_CARD.md")
 
 
 def _git_commit() -> str | None:
@@ -23,7 +24,12 @@ def _git_commit() -> str | None:
         out = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
         )
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)
+        # 실험 기록·결과표는 실험 도중 바뀌는 게 정상이라 '코드 변경'으로 치지 않는다.
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", ".", *(f":!{p}" for p in RESULT_PATHS)],
+            capture_output=True,
+            text=True,
+        )
         return out.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")
     except (OSError, subprocess.CalledProcessError):
         return None
