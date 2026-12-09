@@ -11,7 +11,7 @@ from typing import Protocol
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import IsolationForest
+from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -19,6 +19,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from mqc.data.ai4i import SENSOR_COLS, add_physics_features
 
 RAW_NUMERIC = SENSOR_COLS
+PHYSICS = ["temp_diff_k", "power_w", "strain_min_nm"]
+PHYSICS_NUMERIC = RAW_NUMERIC + PHYSICS
 CATEGORICAL = ["type"]
 
 
@@ -74,20 +76,24 @@ class IsolationForestModel:
 
     name = "isolation_forest"
 
-    def __init__(self, seed: int = 0, n_estimators: int = 300) -> None:
+    def __init__(
+        self, seed: int = 0, n_estimators: int = 300, numeric: list[str] | None = None
+    ) -> None:
         self.pipe = Pipeline(
             [
-                ("prep", _preprocessor(RAW_NUMERIC)),
+                ("prep", _preprocessor(numeric or RAW_NUMERIC)),
                 ("iso", IsolationForest(n_estimators=n_estimators, random_state=seed)),
             ]
         )
 
     def fit(self, train: pd.DataFrame) -> IsolationForestModel:
-        self.pipe.fit(train)  # 라벨 열은 쓰지 않는다
+        self.pipe.fit(add_physics_features(train))  # 라벨 열은 쓰지 않는다
         return self
 
     def score(self, test: pd.DataFrame) -> np.ndarray:
-        return -self.pipe.score_samples(test)  # 원래는 '정상일수록 큼' → 부호를 뒤집는다
+        return -self.pipe.score_samples(
+            add_physics_features(test)
+        )  # 원래는 '정상일수록 큼' → 부호를 뒤집는다
 
 
 class LogisticModel:
@@ -121,3 +127,37 @@ class LogisticModel:
         names = self.pipe.named_steps["prep"].get_feature_names_out()
         coefs = self.pipe.named_steps["clf"].coef_[0]
         return {n.split("__", 1)[1]: round(float(c), 3) for n, c in zip(names, coefs, strict=True)}
+
+
+class GradientBoostingModel:
+    """트리 모델: '스무고개' 나무를 여러 그루 차례로 키워, 앞 나무가 틀린 것을 다음 나무가 고친다.
+
+    로지스틱(직선 하나)과 달리 '온도차 < 8.6 그리고 회전 < 1380' 같은
+    조건의 조합이나 '양 끝'을 자연스럽게 표현할 수 있다.
+    """
+
+    name = "gradient_boosting"
+
+    def __init__(self, numeric: list[str] | None = None, seed: int = 0) -> None:
+        self.numeric = numeric or RAW_NUMERIC
+        self.pipe = Pipeline(
+            [
+                ("prep", _preprocessor(self.numeric)),
+                (
+                    "clf",
+                    HistGradientBoostingClassifier(
+                        class_weight="balanced",
+                        max_iter=300,
+                        learning_rate=0.05,
+                        random_state=seed,
+                    ),
+                ),
+            ]
+        )
+
+    def fit(self, train: pd.DataFrame) -> GradientBoostingModel:
+        self.pipe.fit(add_physics_features(train), train["failure"])
+        return self
+
+    def score(self, test: pd.DataFrame) -> np.ndarray:
+        return self.pipe.predict_proba(add_physics_features(test))[:, 1]

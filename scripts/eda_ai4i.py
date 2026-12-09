@@ -12,18 +12,11 @@ import pandas as pd
 
 from mqc.data import ai4i
 from mqc.eval import anomaly
+from mqc.report import md_table
 from mqc.tracking import Run, Tracker
 
 RAW = Path("data/raw/ai4i2020.csv")
 OUT = Path("docs/DATA_CARD.md")
-
-
-def md_table(df: pd.DataFrame) -> str:
-    cols = [str(c) for c in df.columns]
-    lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    for _, row in df.iterrows():
-        lines.append("| " + " | ".join(str(v) for v in row.to_list()) + " |")
-    return "\n".join(lines)
 
 
 def main() -> None:

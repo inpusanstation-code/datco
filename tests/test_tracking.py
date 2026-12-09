@@ -25,3 +25,11 @@ def test_git_commit_ignores_result_files(tmp_path, monkeypatch):
     assert not _git_commit().endswith("-dirty")  # 실험 기록만 바뀜 → 깨끗
     (tmp_path / "model.py").write_text("x = 1\n")
     assert _git_commit().endswith("-dirty")  # 코드가 바뀜 → dirty
+
+
+def test_md_table():
+    import pandas as pd
+
+    from mqc.report import md_table
+
+    assert md_table(pd.DataFrame({"a": [1], "b": ["x"]})) == "| a | b |\n|---|---|\n| 1 | x |"

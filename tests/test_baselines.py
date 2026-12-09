@@ -37,3 +37,16 @@ def test_logistic_model_never_sees_id_columns(df):
     names = set(m.coefficients())
     assert not names & {"udi", "product_id", "failure", "twf"}
     assert isinstance(pd.Series(m.coefficients()), pd.Series)
+
+
+def test_gradient_boosting_and_physics_variants(df):
+    from mqc.anomaly.baselines import PHYSICS_NUMERIC, GradientBoostingModel
+
+    for model in [
+        GradientBoostingModel(),
+        GradientBoostingModel(numeric=PHYSICS_NUMERIC),
+        LogisticModel(numeric=PHYSICS_NUMERIC),
+        IsolationForestModel(n_estimators=20, numeric=PHYSICS_NUMERIC),
+    ]:
+        s = model.fit(df).score(df)
+        assert s.shape == (len(df),) and np.isfinite(s).all()
