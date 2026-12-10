@@ -3,7 +3,8 @@
 | 이름 | 용도 | 출처 / 라이선스 | 받는 법 |
 |---|---|---|---|
 | AI4I 2020 Predictive Maintenance | 공정 데이터 이상(고장) 탐지 | UCI, doi:10.24432/C5HS5C, CC BY 4.0 | `uv run python scripts/download_data.py` |
-| 제조 문서 코퍼스 (Day 5 예정) | RAG 검색·답변 | 이 프로젝트에서 직접 작성한 가상 문서 (회사 기밀 아님) | `data/corpus/` |
+| 제조 문서 코퍼스 (17편, 조항 98개) | RAG 검색·답변 | 이 프로젝트에서 직접 작성한 가상 문서 (회사 기밀 아님). 수치는 AI4I 생성 규칙에 맞춤 | `data/corpus/` |
+| RAG 평가 질문셋 (47문항) | RAG 평가 | 직접 작성. 정답 근거 조항 포함, 답 없는 질문 6개 | `data/eval/rag_qa.jsonl` |
 
 원본 파일(`data/raw/`)은 git 에 올리지 않는다.
 

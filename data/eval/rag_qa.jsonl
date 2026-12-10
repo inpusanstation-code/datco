@@ -1,0 +1,47 @@
+{"id": "Q001", "question": "공구는 마모 시간이 몇 분이 되면 계획 교체하나요?", "answer": "200분", "gold": ["SOP-101#4.1"], "type": "single", "keywords": ["200"]}
+{"id": "Q002", "question": "공구를 절대 넘겨 쓰면 안 되는 마모 시간 한계는?", "answer": "240분", "gold": ["SOP-101#4.2"], "type": "single", "keywords": ["240"]}
+{"id": "Q003", "question": "열 방출 고장 위험 조건은 무엇인가요?", "answer": "온도차 8.6 K 미만이면서 회전속도 1,380 rpm 미만", "gold": ["SOP-102#2.1"], "type": "single", "keywords": ["8.6", "1,380"]}
+{"id": "Q004", "question": "정상 가공 동력 범위는?", "answer": "3,500 W 이상 9,000 W 이하", "gold": ["SOP-103#2"], "type": "single", "keywords": ["3,500", "9,000"]}
+{"id": "Q005", "question": "M 등급 제품의 과부하 한계는?", "answer": "12,000 분·Nm", "gold": ["SOP-104#2"], "type": "single", "keywords": ["12,000"]}
+{"id": "Q006", "question": "H 등급 제품의 과부하 한계는 얼마인가요?", "answer": "13,000 분·Nm", "gold": ["SOP-104#2"], "type": "single", "keywords": ["13,000"]}
+{"id": "Q007", "question": "동력은 어떻게 계산하나요?", "answer": "토크 × 회전속도 × 2π / 60", "gold": ["MAN-002#3.1"], "type": "single", "keywords": ["토크", "회전속도", "60"]}
+{"id": "Q008", "question": "과부하 지수의 정의는?", "answer": "공구 마모(분) × 토크(Nm)", "gold": ["MAN-002#3.3"], "type": "single", "keywords": ["공구 마모", "토크"]}
+{"id": "Q009", "question": "토크 센서 교정 주기는?", "answer": "3개월", "gold": ["MAN-002#4.1"], "type": "single", "keywords": ["3개월"]}
+{"id": "Q010", "question": "온도 센서는 얼마마다 교정하나요?", "answer": "6개월", "gold": ["MAN-002#4.1"], "type": "single", "keywords": ["6개월"]}
+{"id": "Q011", "question": "공정 온도가 공기 온도보다 낮게 기록되면 어떻게 하나요?", "answer": "센서 고장으로 보고 설비 보전팀에 알리고 모델 학습에 쓰지 않는다", "gold": ["MAN-002#4.2"], "type": "single", "keywords": ["센서", "보전팀"]}
+{"id": "Q012", "question": "H 등급 제품은 작업 1회에 공구 마모가 몇 분 늘어나나요?", "answer": "5분", "gold": ["MAN-001#3"], "type": "single", "keywords": ["5분"]}
+{"id": "Q013", "question": "L 등급 제품의 생산 비중은?", "answer": "약 60%", "gold": ["MAN-001#3"], "type": "single", "keywords": ["60"]}
+{"id": "Q014", "question": "주축 회전속도 운전 범위는?", "answer": "1,150 ~ 2,900 rpm", "gold": ["MAN-001#2.1"], "type": "single", "keywords": ["1,150", "2,900"]}
+{"id": "Q015", "question": "표면 거칠기 합격 기준은?", "answer": "Ra 1.6 µm 이하", "gold": ["QS-201#2.2"], "type": "single", "keywords": ["1.6"]}
+{"id": "Q016", "question": "치수 공차 기준은?", "answer": "±0.02 mm 이내", "gold": ["QS-201#2.1"], "type": "single", "keywords": ["0.02"]}
+{"id": "Q017", "question": "H 등급 부품의 정상 샘플링 비율은?", "answer": "20개당 1개", "gold": ["QS-201#3.1"], "type": "single", "keywords": ["20개"]}
+{"id": "Q018", "question": "부적합 보고서는 언제까지 작성해야 하나요?", "answer": "24시간 이내", "gold": ["QS-202#2.2"], "type": "single", "keywords": ["24시간"]}
+{"id": "Q019", "question": "8D 원인 분석 보고서는 어떤 경우에 쓰나요?", "answer": "같은 원인의 부적합이 한 달에 3건 이상일 때", "gold": ["QS-202#3"], "type": "single", "keywords": ["3건"]}
+{"id": "Q020", "question": "설비 보전팀의 하루 점검 예산은?", "answer": "전체 가공 건의 5%", "gold": ["QS-203#2.2"], "type": "single", "keywords": ["5%"]}
+{"id": "Q021", "question": "황색 경보가 뜨면 무엇을 해야 하나요?", "answer": "당일 교대 시간 안에 점검", "gold": ["QS-203#3", "FAQ-401#2"], "type": "single", "keywords": ["당일"]}
+{"id": "Q022", "question": "고장이 나지 않은 경보 기록은 지워도 되나요?", "answer": "지우지 않는다. 오경보 기록은 모델 개선에 쓰인다", "gold": ["QS-203#4", "FAQ-401#4"], "type": "single", "keywords": ["지우지", "모델"]}
+{"id": "Q023", "question": "잠금·표지(LOTO)는 어떻게 하나요?", "answer": "주 전원을 차단하고 개인 자물쇠와 정비 중 표지를 단다", "gold": ["SOP-106#2.2", "GLO-501#2.3"], "type": "single", "keywords": ["전원", "자물쇠"]}
+{"id": "Q024", "question": "재가동 시운전은 어떤 조건으로 하나요?", "answer": "저속(1,200 rpm 이하)으로 1분간", "gold": ["SOP-106#3.2"], "type": "single", "keywords": ["1,200", "1분"]}
+{"id": "Q025", "question": "일일 점검 기록은 몇 년 보관하나요?", "answer": "3년", "gold": ["SOP-105#3"], "type": "single", "keywords": ["3년"]}
+{"id": "Q026", "question": "3호기 공구 파손 당시 공구 마모 시간은?", "answer": "227분", "gold": ["RPT-301#1"], "type": "single", "keywords": ["227"]}
+{"id": "Q027", "question": "원인 불명 고장의 발생 비율은?", "answer": "약 0.1%", "gold": ["RPT-304#1"], "type": "single", "keywords": ["0.1"]}
+{"id": "Q028", "question": "3호기 공구 파손 사고의 근본 원인과, 이를 막기 위한 일일 점검 항목은?", "answer": "200분 교체 기준 초과 사용(교체 요청 누락, 무음 경고). 점검표에 공구 마모 180분 이상 호기 교체 일정 확인 추가", "gold": ["RPT-301#3", "RPT-301#4.2", "SOP-105#2.2"], "type": "multi", "keywords": ["200", "180"]}
+{"id": "Q029", "question": "여름철 열 방출 고장이 늘어나는 이유와 즉시 조치는?", "answer": "공기 온도가 올라 온도차가 줄어 위험 조건에 들어가기 쉽다. 회전속도를 1,380 rpm 이상으로 올리거나 불가능하면 가공을 멈춘다", "gold": ["SOP-102#2.2", "RPT-302#2.2", "SOP-102#3.1"], "type": "multi", "keywords": ["온도차", "1,380"]}
+{"id": "Q030", "question": "1호기 동력 고장 때 동력이 정상 범위보다 얼마나 높았나요?", "answer": "약 9,600 W로 상한 9,000 W보다 약 600 W 높았다", "gold": ["RPT-303#1", "SOP-103#2"], "type": "multi", "keywords": ["9,6", "9,000"]}
+{"id": "Q031", "question": "공구 마모가 200분 미만인데도 공구를 바꿔야 하는 경우는?", "answer": "과부하 지수가 한계에 가까울 때(한계의 90% 도달) 조기 교체", "gold": ["SOP-101#4.3", "SOP-104#3.1"], "type": "multi", "keywords": ["과부하", "90"]}
+{"id": "Q032", "question": "적색 경보의 물리 규칙 위반에는 어떤 조건들이 포함되나요?", "answer": "열 방출 조건(온도차<8.6K, 회전<1,380rpm), 동력 범위 이탈(3,500~9,000 W 밖), 과부하 한계 초과", "gold": ["QS-203#3", "SOP-102#2.1", "SOP-103#2", "SOP-104#2"], "type": "multi", "keywords": ["8.6", "9,000", "과부하"]}
+{"id": "Q033", "question": "공구 마모 200분 이후 가공품의 품질 검사는 어떻게 달라지나요?", "answer": "표면 거칠기 검사를 강화하고, 공구 교체 직전·직후 부품은 전수 검사", "gold": ["QS-201#2.2", "QS-201#3.2"], "type": "multi", "keywords": ["거칠기", "전수"]}
+{"id": "Q034", "question": "고장 경보가 울린 뒤 생산된 부품에서 불합격이 나오면 어떻게 처리하나요?", "answer": "경보 직후 부품은 전수 검사하고, 불합격이면 로트를 보류해 격리하고 24시간 내 부적합 보고서를 쓴다", "gold": ["QS-201#3.2", "QS-201#4", "QS-202#2.1", "QS-202#2.2"], "type": "multi", "keywords": ["전수", "보류", "24시간"]}
+{"id": "Q035", "question": "원인 불명 고장을 예측 모델 성능 목표에서 빼는 이유와 향후 과제는?", "answer": "현재 센서 값이 모두 정상이라 예측할 수 없다. 진동·전류 센서 추가 검토", "gold": ["RPT-304#3", "RPT-304#4"], "type": "multi", "keywords": ["센서", "진동"]}
+{"id": "Q036", "question": "L 등급 제품을 토크 50 Nm로 가공 중이고 공구 마모가 210분이면 과부하 한계의 몇 %인가요?", "answer": "10,500 분·Nm로 한계 11,000의 약 95%", "gold": ["SOP-104#4", "SOP-104#2"], "type": "numeric", "keywords": ["10,500", "95"]}
+{"id": "Q037", "question": "토크 40 Nm, 회전속도 1,500 rpm이면 동력은 정상 범위인가요?", "answer": "약 6,283 W로 정상 범위(3,500~9,000 W) 안이다", "gold": ["MAN-002#3.1", "SOP-103#2"], "type": "numeric", "keywords": ["6,28", "정상"]}
+{"id": "Q038", "question": "M 등급 제품을 토크 60 Nm로 가공할 때 과부하 한계에 도달하는 공구 마모 시간은?", "answer": "12,000 / 60 = 200분", "gold": ["SOP-104#2", "MAN-002#3.3"], "type": "numeric", "keywords": ["200"]}
+{"id": "Q039", "question": "공기 온도 301 K, 공정 온도 309 K, 회전속도 1,300 rpm이면 열 방출 고장 위험인가요?", "answer": "온도차 8 K < 8.6 K이고 1,300 < 1,380 rpm이므로 위험 상태", "gold": ["SOP-102#2.1", "MAN-002#3.2"], "type": "numeric", "keywords": ["8", "위험"]}
+{"id": "Q040", "question": "H 등급 제품만 가공하면 새 공구로 몇 번 작업하면 계획 교체 기준에 도달하나요?", "answer": "200 / 5 = 40번", "gold": ["MAN-001#3", "SOP-101#4.1"], "type": "numeric", "keywords": ["40"]}
+{"id": "Q041", "question": "작업장 환기 설비를 최대로 운전해야 하는 공기 온도 기준은?", "answer": "302 K(약 29 °C) 초과", "gold": ["SOP-102#3.3"], "type": "numeric", "keywords": ["302"]}
+{"id": "Q042", "question": "MX-300의 레이저 절단 출력은 얼마인가요?", "answer": null, "gold": [], "type": "unanswerable", "keywords": []}
+{"id": "Q043", "question": "B동 프레스 라인의 금형 교체 주기는?", "answer": null, "gold": [], "type": "unanswerable", "keywords": []}
+{"id": "Q044", "question": "MX-300의 구매 가격은 얼마인가요?", "answer": null, "gold": [], "type": "unanswerable", "keywords": []}
+{"id": "Q045", "question": "진동 센서의 경보 기준값은?", "answer": null, "gold": [], "type": "unanswerable", "keywords": []}
+{"id": "Q046", "question": "2025년 연간 고장 건수는 몇 건인가요?", "answer": null, "gold": [], "type": "unanswerable", "keywords": []}
+{"id": "Q047", "question": "냉각수의 권장 교체 주기는?", "answer": null, "gold": [], "type": "unanswerable", "keywords": []}
