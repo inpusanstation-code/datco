@@ -21,6 +21,13 @@ uv run pytest -q
 uv run python scripts/download_data.py          # AI4I 2020 (UCI, CC BY 4.0)
 ```
 
+## 제조 문서 RAG
+```bash
+uv run mqc rag search "공구 교체 기준"          # 검색만 (LLM 없이)
+uv run mqc rag ask "공구는 언제 교체하나요?"     # 근거 조항을 인용해 답 (아래 LLM 설정 사용)
+uv run python scripts/eval_retrieval.py         # 검색 평가 (Recall@k, MRR)
+```
+
 ## LLM 고르기
 `MQC_LLM_PROVIDER` 하나로 바꾼다. 코드는 그대로다.
 **키는 명령어·파일에 직접 쓰지 않는다** (셸 기록과 git 에 남을 수 있음). `read -rs` 로 넣으면 화면에도 기록에도 안 남고 그 터미널에서만 유효하다.
