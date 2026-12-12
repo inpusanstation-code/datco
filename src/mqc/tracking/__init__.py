@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
 import uuid
@@ -51,8 +52,9 @@ class Run:
 
 
 class Tracker:
-    def __init__(self, log_path: Path = DEFAULT_LOG) -> None:
-        self.log_path = log_path
+    def __init__(self, log_path: Path | None = None) -> None:
+        # 테스트에서는 MQC_RUNS_LOG 로 진짜 실험 기록을 건드리지 않게 한다
+        self.log_path = log_path or Path(os.getenv("MQC_RUNS_LOG", str(DEFAULT_LOG)))
 
     def log(self, run: Run) -> Run:
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
