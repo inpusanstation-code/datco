@@ -25,7 +25,16 @@ def main(argv: list[str] | None = None) -> None:
     r_search = rag_sub.add_parser("search", help="검색만 (LLM 없이)")
     r_search.add_argument("query")
     r_search.add_argument("--k", type=int, default=5)
+    cp = sub.add_parser("copilot", help="이상 탐지 → 문서 근거 → 조치 보고서")
+    cp.add_argument("--udi", type=int, required=True, help="AI4I 데이터의 행 번호(UDI)")
+    cp.add_argument("--provider", help="LLM provider. 'none' 이면 LLM 없이 근거 발췌만")
+    cp.add_argument("--model")
+    cp.add_argument("--out", help="보고서를 저장할 .md 경로")
     args = p.parse_args(argv)
+
+    if args.cmd == "copilot":
+        _copilot(args)
+        return
 
     if args.cmd == "rag":
         _rag(args)
@@ -76,3 +85,28 @@ def _rag(args: argparse.Namespace) -> None:
             f"[{r.provider}/{r.model}] in={r.usage.input_tokens} out={r.usage.output_tokens} "
             f"{r.latency_s:.2f}s"
         )
+
+
+def _copilot(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from mqc.copilot import Copilot, RiskModel
+    from mqc.data import ai4i
+    from mqc.rag.corpus import load_corpus
+    from mqc.rag.retrieval import BM25, chunk_corpus
+
+    df = ai4i.load()
+    if args.udi not in set(df["udi"]):
+        sys.exit(f"오류: UDI {args.udi} 가 없습니다 (1~{len(df)})")
+    row = df[df["udi"] == args.udi].iloc[0]
+    # 보고서 대상 행은 학습에서 빼서, 모델이 답을 외운 상태가 되지 않게 한다
+    risk = RiskModel(df[df["udi"] != args.udi])
+    try:
+        llm = None if args.provider == "none" else get_provider(args.provider, args.model)
+    except LLMError as e:
+        sys.exit(f"오류: {e}")
+    report = Copilot(risk, BM25(chunk_corpus(load_corpus())), llm).run(row)
+    text = report.to_markdown(title=f"UDI {args.udi}")
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    print(text)

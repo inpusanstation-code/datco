@@ -28,6 +28,13 @@ uv run mqc rag ask "공구는 언제 교체하나요?"     # 근거 조항을 �
 uv run python scripts/eval_retrieval.py         # 검색 평가 (Recall@k, MRR)
 ```
 
+## 이상 대응 Copilot (이상 탐지 → 문서 근거 → 조치 보고서)
+```bash
+uv run mqc copilot --udi 587 --provider none       # LLM 없이: 원인 후보 + 근거 조항 발췌
+uv run mqc copilot --udi 587 --provider claude-cli # LLM 이 인용을 달아 조치 작성
+uv run python scripts/make_scenarios.py            # 시나리오 4개 보고서 → docs/results/d9_scenarios/
+```
+
 ## LLM 고르기
 `MQC_LLM_PROVIDER` 하나로 바꾼다. 코드는 그대로다.
 **키는 명령어·파일에 직접 쓰지 않는다** (셸 기록과 git 에 남을 수 있음). `read -rs` 로 넣으면 화면에도 기록에도 안 남고 그 터미널에서만 유효하다.
