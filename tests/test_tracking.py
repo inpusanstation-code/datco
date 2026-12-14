@@ -33,3 +33,12 @@ def test_md_table():
     from mqc.report import md_table
 
     assert md_table(pd.DataFrame({"a": [1], "b": ["x"]})) == "| a | b |\n|---|---|\n| 1 | x |"
+
+
+def test_md_to_html_basic_blocks():
+    from mqc.report import md_to_html
+
+    out = md_to_html("# 제목\n\n- **굵게** `코드`\n\n> 인용\n\n| a | b |\n|---|---|\n| 1 | <x> |\n")
+    assert "<h1>제목</h1>" in out and "<strong>굵게</strong>" in out and "<code>코드</code>" in out
+    assert "<blockquote>인용</blockquote>" in out
+    assert "<th>a</th>" in out and "<td>&lt;x&gt;</td>" in out  # HTML 은 이스케이프

@@ -305,3 +305,25 @@ uv run mqc copilot --udi 587 --provider none
 uv run python scripts/make_scenarios.py
 ```
 - LLM이 쓰는 '조치' 문단은 Dan PC에서 `--provider claude-cli`로 확인 필요.
+
+## 2026-12-14 (월) · D10 · 결과 리포트 한 장 (HTML)
+
+### 한 일
+1. `scripts/build_report.py`: 실험 기록(experiments/runs.jsonl)과 D9 시나리오 보고서를 읽어 `docs/report/index.html` 한 장을 만든다.
+   - 모델별 PR-AUC 가로 막대 (물리 규칙은 회색 = 천장 참고선), 같은 숫자를 표로도 제공 (5% 예산 재현율, 처음 보는 시기 PR-AUC 포함)
+   - 문서 검색 hit/recall/MRR 표, LLM 답변 평가는 "아직 실행 전"으로 정직하게 표시
+   - D9 시나리오 4개를 접었다 펴는 형태로 포함, 한계 3가지
+2. `mqc.report.md_to_html`: 이 프로젝트가 쓰는 Markdown(제목·목록·인용·표·굵게·코드)만 HTML 로 바꾸는 작은 함수 + 테스트 1개.
+
+### 왜 이렇게 했나
+- **Streamlit 대신 HTML 한 장**: 면접관은 설치 없이 파일 하나 열어 보는 게 가장 편하다. 외부 라이브러리·인터넷 없이 열린다.
+- **숫자를 손으로 옮기지 않음**: 리포트는 실험 기록에서 자동으로 읽는다. 실험을 다시 돌리면 리포트도 명령 한 번으로 갱신되고, 옮겨 적다 틀릴 일이 없다.
+- **천장 참고선을 회색으로**: 물리 규칙은 데이터를 만든 규칙이라 경쟁자가 아니다. 같은 색이면 "규칙이 이겼다"로 잘못 읽힌다.
+- **차트 + 표 둘 다**: 색을 구분하기 어려운 사람, 정확한 숫자가 필요한 사람 모두 읽을 수 있게.
+
+### 확인 방법
+```powershell
+uv run pytest -q                          # 65 passed
+uv run python scripts/build_report.py     # docs/report/index.html 생성
+start docs/report/index.html              # 브라우저로 열기 (PowerShell)
+```

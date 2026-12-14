@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제조 품질 이상 대응 Copilot · 결과 리포트</title><style>
+:root{--surface:#fff;--text:#191919;--muted:#666;--line:#e5e5e5;--bar:#257de0;--ref:#9c9c9c}
+@media (prefers-color-scheme:dark){:root{--surface:#191919;--text:#efefef;--muted:#9c9c9c;
+--line:#383838;--bar:#338ced;--ref:#666}}
+body{background:var(--surface);color:var(--text);font:15px/1.6 system-ui,sans-serif;
+max-width:960px;margin:2rem auto;padding:0 1rem}
+h1{font-size:1.6rem}h2{margin-top:2.5rem;border-bottom:1px solid var(--line)}
+.muted,blockquote{color:var(--muted)}blockquote{margin:.5rem 0;padding-left:.8rem;
+border-left:3px solid var(--line)}
+table{border-collapse:collapse;margin:.8rem 0;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:.3rem .6rem;text-align:left}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.chart text{fill:var(--text);font-size:13px}.chart .v{fill:var(--muted)}
+.chart rect.b{fill:var(--bar)}.chart rect.r{fill:var(--ref)}.chart rect:hover{opacity:.8}
+.chart line{stroke:var(--line)}details{margin:.6rem 0}summary{cursor:pointer;font-weight:600}
+code{font-size:13px}
+</style></head><body>
+<h1>제조 품질 이상 대응 Copilot · 결과 리포트</h1>
+<p class="muted">공정 데이터 이상 탐지 + 제조 문서 RAG + 실험 기반 검증. 모든 숫자는 실험 기록(experiments/runs.jsonl)에서 자동으로 읽었다.
+데이터: AI4I 2020(합성, CC BY 4.0) + 직접 작성한 가상 제조 문서 17편.</p>
+
+<h2>1. 이상(고장) 탐지</h2>
+<p>층화 무작위 80/20, 시드 5개 평균. 고장 비율 3.4%라 정확도 대신 PR-AUC를 쓴다.
+회색 막대(물리 규칙)는 데이터를 만든 규칙 그대로라 경쟁자가 아니라 <strong>천장 참고선</strong>이다.</p>
+<svg class="chart" viewBox="0 0 700 280" width="100%" role="img" aria-label="모델별 PR-AUC 막대 차트. 아래 표에 같은 값이 있다."><line x1="230" x2="230" y1="0" y2="262"/><text class="v" x="230" y="276" text-anchor="middle">0.0</text><line x1="435.0" x2="435.0" y1="0" y2="262"/><text class="v" x="435.0" y="276" text-anchor="middle">0.5</text><line x1="640.0" x2="640.0" y1="0" y2="262"/><text class="v" x="640.0" y="276" text-anchor="middle">1.0</text><text x="222" y="15.399999999999999" text-anchor="end">무작위 (점검용)</text><rect class="b" x="230" y="0" width="14.759999999999998" height="22" rx="4"><title>무작위 (점검용): PR-AUC 0.036</title></rect><text class="v" x="250.76" y="15.399999999999999">0.036</text><text x="222" y="47.4" text-anchor="end">IsolationForest</text><rect class="b" x="230" y="32" width="35.300999999999995" height="22" rx="4"><title>IsolationForest: PR-AUC 0.086</title></rect><text class="v" x="271.301" y="47.4">0.086</text><text x="222" y="79.4" text-anchor="end">IsolationForest + 물리 변수</text><rect class="b" x="230" y="64" width="71.668" height="22" rx="4"><title>IsolationForest + 물리 변수: PR-AUC 0.175</title></rect><text class="v" x="307.668" y="79.4">0.175</text><text x="222" y="111.4" text-anchor="end">로지스틱 회귀</text><rect class="b" x="230" y="96" width="180.605" height="22" rx="4"><title>로지스틱 회귀: PR-AUC 0.441</title></rect><text class="v" x="416.605" y="111.4">0.441</text><text x="222" y="143.4" text-anchor="end">로지스틱 + 물리 변수</text><rect class="b" x="230" y="128" width="184.213" height="22" rx="4"><title>로지스틱 + 물리 변수: PR-AUC 0.449</title></rect><text class="v" x="420.21299999999997" y="143.4">0.449</text><text x="222" y="175.4" text-anchor="end">그래디언트 부스팅</text><rect class="b" x="230" y="160" width="327.63100000000003" height="22" rx="4"><title>그래디언트 부스팅: PR-AUC 0.799</title></rect><text class="v" x="563.6310000000001" y="175.4">0.799</text><text x="222" y="207.4" text-anchor="end">그래디언트 부스팅 + 물리 변수</text><rect class="b" x="230" y="192" width="365.269" height="22" rx="4"><title>그래디언트 부스팅 + 물리 변수: PR-AUC 0.891</title></rect><text class="v" x="601.269" y="207.4">0.891</text><text x="222" y="239.4" text-anchor="end">물리 규칙 (천장 참고선)</text><rect class="r" x="230" y="224" width="380.43899999999996" height="22" rx="4"><title>물리 규칙 (천장 참고선): PR-AUC 0.928</title></rect><text class="v" x="616.439" y="239.4">0.928</text></svg>
+<table><thead><tr><th>모델</th><th class=num>PR-AUC</th><th class=num>5% 예산 재현율</th><th class=num>처음 보는 시기 PR-AUC</th></tr></thead><tbody><tr><td>무작위 (점검용)</td><td class=num>0.036</td><td class=num>0.047</td><td class=num>-</td></tr><tr><td>IsolationForest</td><td class=num>0.086</td><td class=num>0.162</td><td class=num>0.192</td></tr><tr><td>IsolationForest + 물리 변수</td><td class=num>0.175</td><td class=num>0.282</td><td class=num>0.260</td></tr><tr><td>로지스틱 회귀</td><td class=num>0.441</td><td class=num>0.562</td><td class=num>0.396</td></tr><tr><td>로지스틱 + 물리 변수</td><td class=num>0.449</td><td class=num>0.553</td><td class=num>0.450</td></tr><tr><td>그래디언트 부스팅</td><td class=num>0.799</td><td class=num>0.821</td><td class=num>0.544</td></tr><tr><td>그래디언트 부스팅 + 물리 변수</td><td class=num>0.891</td><td class=num>0.868</td><td class=num>0.912</td></tr><tr><td>물리 규칙 (천장 참고선)</td><td class=num>0.928</td><td class=num>0.903</td><td class=num>0.984</td></tr></tbody></table>
+
+<h2>2. 문서 검색 (BM25, 조항 단위)</h2>
+<p>평가 질문 47개 중 답이 있는 41개. 여러 조항을 모아야 하는 질문 8개는 recall@5 0.583으로 약하다 (실패 기록 F7).</p>
+<table><thead><tr><th>k</th><th class=num>hit@k</th><th class=num>recall@k</th><th class=num>MRR</th></tr></thead><tbody><tr><td>1</td><td class=num>0.829</td><td class=num>0.654</td><td class=num>0.829</td></tr><tr><td>3</td><td class=num>0.976</td><td class=num>0.839</td><td class=num>0.898</td></tr><tr><td>5</td><td class=num>0.976</td><td class=num>0.919</td><td class=num>0.898</td></tr></tbody></table>
+<h3>답변 품질 (LLM)</h3><p>아직 실행 전 (LLM이 있는 환경에서 <code>scripts/eval_rag.py</code>)</p>
+
+<h2>3. 연결: 이상 대응 보고서 시나리오</h2>
+<ul><li>LLM: none</li></ul>
+<table><thead><tr><th>시나리오</th><th>UDI</th><th>실제 고장</th><th>위험 점수</th><th>경보</th><th>원인 후보</th></tr></thead><tbody><tr><td><a href="1_과부하_고장.md">1_과부하_고장</a></td><td>587</td><td>OSF</td><td>0.898</td><td>적색</td><td>TWF 위반, OSF 위반</td></tr><tr><td><a href="2_열방출_고장.md">2_열방출_고장</a></td><td>4158</td><td>HDF</td><td>1.000</td><td>적색</td><td>HDF 위반</td></tr><tr><td><a href="3_공구마모_위험_고장없음.md">3_공구마모_위험_고장없음</a></td><td>3362</td><td>없음</td><td>0.010</td><td>황색</td><td>TWF 위반</td></tr><tr><td><a href="4_정상.md">4_정상</a></td><td>4831</td><td>없음</td><td>0.000</td><td>정상</td><td>-</td></tr></tbody></table><details><summary>1_과부하_고장</summary><h1>이상 대응 보고서 · 1_과부하_고장 (UDI 587)</h1>
+<blockquote>자동 생성 (mqc copilot). 판단 근거와 인용을 사람이 확인한 뒤 조치할 것.</blockquote>
+<h2>1. 상태</h2>
+<ul><li>제품 등급 L / 공구 마모 222분 / 토크 49.8 Nm / 회전 1501 rpm</li><li>공기 297.6 K / 공정 309.6 K (온도차 12.0 K) / 동력 7,828 W / 과부하 지수 11,056 분·Nm</li><li><strong>위험 점수 0.898 → 경보 적색</strong> (QS-203 기준)</li></ul>
+<h2>2. 원인 후보 (절차서 기준과 비교)</h2>
+<ul><li><strong>TWF 위반</strong>: 공구 마모 222분 ≥ 계획 교체 기준 200분</li><li><strong>OSF 위반</strong>: 과부하 지수 11,056 분·Nm &gt; L 등급 한계 11,000</li></ul>
+<h2>3. 조치 (문서 근거)</h2>
+<h3>TWF: 공구 마모 시간이 교체 기준을 넘었을 때 어떻게 해야 하나요?</h3>
+<p>(LLM 없이 실행: 관련 조항 원문 발췌)</p>
+<blockquote><strong>[SOP-101#4.1] 계획 교체</strong> 공구 마모 시간이 <strong>200분</strong>에 도달하면 다음 작업 전 계획 교체한다.</blockquote>
+<blockquote><strong>[FAQ-401#1] 공구는 언제 바꾸나요?</strong> 공구 마모 시간이 200분이 되면 바꿉니다. 240분은 절대 넘기면 안 됩니다(SOP-101).</blockquote>
+<h3>OSF: 과부하 한계를 넘으면 어떻게 조치하나요?</h3>
+<p>(LLM 없이 실행: 관련 조항 원문 발췌)</p>
+<blockquote><strong>[SOP-104#2] 과부하 한계</strong> 과부하 지수(공구 마모 × 토크, 분·Nm)가 제품 등급별 한계를 넘으면 과부하 고장 위험이 있다. | 등급 | 과부하 한계 (분·Nm) | |---|---| | L | 11,000 | | M | 12,000 | | H | 13,000 |</blockquote>
+<blockquote><strong>[SOP-104#3.2] 한계 초과</strong> 한계를 넘으면 즉시 가공을 멈추고 공구와 주축 상태를 점검한다.</blockquote></details><details><summary>2_열방출_고장</summary><h1>이상 대응 보고서 · 2_열방출_고장 (UDI 4158)</h1>
+<blockquote>자동 생성 (mqc copilot). 판단 근거와 인용을 사람이 확인한 뒤 조치할 것.</blockquote>
+<h2>1. 상태</h2>
+<ul><li>제품 등급 L / 공구 마모 90분 / 토크 60.6 Nm / 회전 1263 rpm</li><li>공기 302.0 K / 공정 310.5 K (온도차 8.5 K) / 동력 8,015 W / 과부하 지수 5,454 분·Nm</li><li><strong>위험 점수 1.000 → 경보 적색</strong> (QS-203 기준)</li></ul>
+<h2>2. 원인 후보 (절차서 기준과 비교)</h2>
+<ul><li><strong>HDF 위반</strong>: 온도차 8.5 K &lt; 8.6 K 그리고 회전속도 1263 rpm &lt; 1,380 rpm</li></ul>
+<h2>3. 조치 (문서 근거)</h2>
+<h3>HDF: 열 방출 고장 위험 조건이 감지되면 어떻게 조치하나요?</h3>
+<p>(LLM 없이 실행: 관련 조항 원문 발췌)</p>
+<blockquote><strong>[SOP-102#3.1] 즉시 조치</strong> 위험 조건이 감지되면 회전속도를 1,380 rpm 이상으로 올릴 수 있는 공정인지 확인하고, 불가능하면 가공을 멈춘다.</blockquote>
+<blockquote><strong>[SOP-102#2.1] 열 방출 고장 조건</strong> 온도차(공정 온도 − 공기 온도)가 <strong>8.6 K 미만</strong>이고 동시에 회전속도가 <strong>1,380 rpm 미만</strong>이면 열 방출 고장 위험 상태로 본다. 회전이 느리면 주축 냉각 팬의 바람도 약해지기 때문이다.</blockquote></details><details><summary>3_공구마모_위험_고장없음</summary><h1>이상 대응 보고서 · 3_공구마모_위험_고장없음 (UDI 3362)</h1>
+<blockquote>자동 생성 (mqc copilot). 판단 근거와 인용을 사람이 확인한 뒤 조치할 것.</blockquote>
+<h2>1. 상태</h2>
+<ul><li>제품 등급 L / 공구 마모 208분 / 토크 40.7 Nm / 회전 1519 rpm</li><li>공기 301.5 K / 공정 310.6 K (온도차 9.1 K) / 동력 6,474 W / 과부하 지수 8,466 분·Nm</li><li><strong>위험 점수 0.010 → 경보 황색</strong> (QS-203 기준)</li></ul>
+<h2>2. 원인 후보 (절차서 기준과 비교)</h2>
+<ul><li><strong>TWF 위반</strong>: 공구 마모 208분 ≥ 계획 교체 기준 200분</li></ul>
+<h2>3. 조치 (문서 근거)</h2>
+<h3>TWF: 공구 마모 시간이 교체 기준을 넘었을 때 어떻게 해야 하나요?</h3>
+<p>(LLM 없이 실행: 관련 조항 원문 발췌)</p>
+<blockquote><strong>[SOP-101#4.1] 계획 교체</strong> 공구 마모 시간이 <strong>200분</strong>에 도달하면 다음 작업 전 계획 교체한다.</blockquote>
+<blockquote><strong>[FAQ-401#1] 공구는 언제 바꾸나요?</strong> 공구 마모 시간이 200분이 되면 바꿉니다. 240분은 절대 넘기면 안 됩니다(SOP-101).</blockquote></details><details><summary>4_정상</summary><h1>이상 대응 보고서 · 4_정상 (UDI 4831)</h1>
+<blockquote>자동 생성 (mqc copilot). 판단 근거와 인용을 사람이 확인한 뒤 조치할 것.</blockquote>
+<h2>1. 상태</h2>
+<ul><li>제품 등급 L / 공구 마모 28분 / 토크 29.7 Nm / 회전 1756 rpm</li><li>공기 303.5 K / 공정 312.0 K (온도차 8.5 K) / 동력 5,461 W / 과부하 지수 832 분·Nm</li><li><strong>위험 점수 0.000 → 경보 정상</strong> (QS-203 기준)</li></ul>
+<h2>2. 원인 후보 (절차서 기준과 비교)</h2>
+<ul><li>기준을 벗어나거나 근접한 항목 없음</li></ul>
+<h2>3. 조치 (문서 근거)</h2>
+<ul><li>해당 없음 (일상 점검, SOP-105)</li></ul></details>
+
+<h2>4. 한계</h2>
+<ul><li>AI4I는 합성 데이터라 고장 유형 3개가 공개된 규칙으로 100% 재현된다. 실제 공장 성능을 뜻하지 않는다.</li>
+<li>문서와 평가 질문은 AI(Claude)가 작성한 가상 문서다. 같은 AI로 답하고 채점하면 점수가 부풀 수 있다.</li>
+<li>공구 마모 고장(TWF)과 원인 불명 고장(RNF)은 센서로 시점을 예측할 수 없다 (오류 분석).</li></ul>
+<p class="muted">생성: scripts/build_report.py</p>
+</body></html>
