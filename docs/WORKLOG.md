@@ -327,3 +327,21 @@ uv run pytest -q                          # 65 passed
 uv run python scripts/build_report.py     # docs/report/index.html 생성
 start docs/report/index.html              # 브라우저로 열기 (PowerShell)
 ```
+
+## 2026-12-15 (화) · D13 · README 완성 (문제 / 접근 / 기여 / 결과와 한계 / AI 활용 범위와 검증 방법)
+
+### 한 일
+1. README 빈칸 다섯 개를 채웠다. 맨 위에 결과 리포트 링크, 흐름 그림(텍스트), 결과표, 한계, AI 활용 표.
+2. `tests/test_readme.py`: README 결과표의 숫자가 `runs.jsonl` 과 같은지 검사한다. 실험을 다시 돌려 숫자가 바뀌면 테스트가 깨져서 README 수정을 잊지 않는다.
+3. D11(임베딩 미세조정)·D12(Claude vs 로컬 비교)는 Dan PC가 필요해 ⏳로 표시하고 D13을 먼저 했다.
+
+### 왜 이렇게 했나
+- **한계를 결과 바로 아래에**: 합성 데이터의 높은 점수는 면접관이 먼저 의심한다. 우리가 먼저 말하면 "데이터를 이해하는 사람"으로 보이고, 숨기면 신뢰를 잃는다.
+- **AI 활용을 표로**: 공고가 AI 활용을 묻는 시대에 "AI 썼다"보다 "AI가 한 일마다 어떻게 확인했나"가 중요하다.
+- **README 숫자도 테스트로**: README는 손으로 쓰는 문서라 실험 기록과 어긋나기 쉽다. 표 5줄만큼은 기계가 확인하게 했다.
+
+### 확인 방법
+```powershell
+uv run pytest -q          # 66 passed
+```
+- 처음 보는 사람이 README만 읽고 "무슨 문제를, 어떻게, 얼마나 잘, 어디까지 믿을 수 있나"를 답할 수 있으면 성공.
