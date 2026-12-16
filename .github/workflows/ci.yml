@@ -8,8 +8,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # public 점검이 git 기록 전체를 본다
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --all-extras
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+      - if: runner.os == 'Linux'
+        run: uv run python scripts/check_public.py
