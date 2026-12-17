@@ -366,3 +366,30 @@ uv run pytest -q          # 66 passed
 uv run python scripts/check_public.py    # "문제 없음 ✓"
 uv run pytest -q                         # 66 passed
 ```
+
+## 2026-12-17 (목) · D8a · 하이브리드 검색 (BM25 + LSA 벡터, 인터넷 없이)
+
+### 한 일
+1. `src/mqc/rag/dense.py`: 인코더를 갈아 끼울 수 있는 벡터 검색(`VectorRetriever`), 인터넷 없이 되는 LSA 인코더, 순위 합치기(RRF), 하이브리드 검색.
+2. `scripts/eval_retrieval_hybrid.py`: BM25 / LSA / 하이브리드를 같은 질문 41개로 비교 → `docs/results/retrieval_hybrid.md`, runs.jsonl 2건.
+3. 테스트 2개 추가, 실패 기록 F8.
+
+### 결과 (k=5)
+| 방식 | hit@5 | recall@5 | MRR | 여러 조항 recall@5 |
+|---|---|---|---|---|
+| BM25 | 0.976 | 0.919 | 0.898 | 0.583 |
+| LSA | 1.000 | 0.878 | 0.828 | 0.625 |
+| 하이브리드 | 1.000 | 0.915 | 0.875 | 0.688 |
+
+여러 조항 질문은 올랐지만 1등 정확도(MRR)는 조금 떨어졌다. 질문 8개뿐이라 작은 차이다 (F8). Copilot 기본 검색은 BM25 그대로 둔다.
+
+### 왜 이렇게 했나
+- **D8을 둘로 나눔**: 임베딩 모델 다운로드는 Dan PC가 필요하지만, "갈아 끼울 수 있는 벡터 검색 틀 + 하이브리드 + 비교 스크립트"는 지금 만들 수 있다. 나중에 인코더만 바꾸면 된다.
+- **LSA를 기준선으로**: 가볍고 설치가 필요 없다. 임베딩 모델이 "LSA보다 얼마나 나은가"를 말할 수 있게 된다.
+- **설정을 먼저 고정**: 64차원, c=60, 후보 20개는 결과를 보기 전에 정했다. 평가 질문으로 숫자를 맞추면 점수가 부풀어 보인다.
+
+### 확인 방법
+```powershell
+uv run pytest -q                                   # 68 passed
+uv run python scripts/eval_retrieval_hybrid.py
+```
