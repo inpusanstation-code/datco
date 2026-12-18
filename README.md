@@ -68,7 +68,7 @@
 
 ## 빠른 시작
 ```bash
-uv sync --all-extras
+uv sync --extra claude          # 임베딩 검색까지: uv sync --all-extras (torch 포함, 큼)
 uv run pytest -q
 uv run python scripts/download_data.py          # AI4I 2020 (UCI, CC BY 4.0)
 ```
@@ -104,7 +104,7 @@ uv run python scripts/make_scenarios.py            # 시나리오 4개 보고서
 ### Windows PowerShell 에서
 PowerShell 5 는 `&&` 와 `VAR=값 명령` 형식을 지원하지 않는다. 환경 변수는 `$env:` 로 먼저 넣고 실행한다.
 ```powershell
-git pull; uv sync --all-extras
+git pull; uv sync --extra claude
 
 # Claude 구독
 $env:MQC_LLM_PROVIDER = "claude-cli"; uv run mqc ask "안녕"

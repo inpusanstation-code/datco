@@ -6,13 +6,19 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 from collections import defaultdict
 from pathlib import Path
 
 from mqc.eval.rag import mean_scores, score_retrieval
 from mqc.rag.corpus import DEFAULT_CORPUS, load_corpus
-from mqc.rag.dense import HybridRetriever, LSAEncoder, VectorRetriever
+from mqc.rag.dense import (
+    HybridRetriever,
+    LSAEncoder,
+    SentenceTransformerEncoder,
+    VectorRetriever,
+)
 from mqc.rag.qa import DEFAULT_QA, load_qa
 from mqc.rag.retrieval import BM25, chunk_corpus
 from mqc.tracking import Run, Tracker
@@ -27,13 +33,22 @@ def digest(paths: list[Path]) -> str:
     return h.hexdigest()[:16]
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--embed-model", help="예: intfloat/multilingual-e5-small (Dan PC, --extra embed)"
+    )
+    args = ap.parse_args(argv)
     chunks = chunk_corpus(load_corpus())
     qa = [q for q in load_qa() if q.type != "unanswerable"]
     bm = BM25(chunks)
     # LSA는 '문서'로만 학습한다 (평가 질문을 보면 커닝)
     vec = VectorRetriever(chunks, LSAEncoder([c.indexed_text for c in chunks]))
     systems = {"bm25": bm, "lsa": vec, "hybrid_rrf": HybridRetriever(bm, vec)}
+    if args.embed_model:
+        st = SentenceTransformerEncoder(args.embed_model)
+        emb = VectorRetriever(chunks, st.documents(), st.queries())
+        systems |= {"embed": emb, "hybrid_embed_rrf": HybridRetriever(bm, emb)}
     data = {
         "corpus_sha": digest(list(DEFAULT_CORPUS.glob("*.md"))),
         "qa_sha": digest([DEFAULT_QA]),
@@ -71,14 +86,15 @@ def main() -> None:
                 conclusion=f"hit@5 {m['hit']:.3f}, recall@5 {m['recall']:.3f}, multi {multi:.3f}",
             )
         )
-    OUT.write_text(
+    out = OUT if not args.embed_model else OUT.with_name("retrieval_embed.md")
+    out.write_text(
         "# 검색 방식 비교: BM25 / LSA / 하이브리드\n\n"
         "> 자동 생성: `uv run python scripts/eval_retrieval_hybrid.py` · 답 있는 질문 41개, k=5\n\n"
         + "\n".join(rows)
         + "\n",
         encoding="utf-8",
     )
-    print(OUT.read_text(encoding="utf-8"))
+    print(out.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

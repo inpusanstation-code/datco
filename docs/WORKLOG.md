@@ -393,3 +393,24 @@ uv run pytest -q                         # 66 passed
 uv run pytest -q                                   # 68 passed
 uv run python scripts/eval_retrieval_hybrid.py
 ```
+
+## 2026-12-18 (금) · D15 · Dan PC 작업을 명령 하나로 (D7 실행 · D8b · D12 준비)
+
+### 한 일
+남은 단계(D7 실행, D8b 임베딩, D12 모델 비교)는 모두 Dan PC가 필요하다. 그래서 Dan이 명령 하나로 끝낼 수 있게 준비했다.
+1. `scripts/pc_tasks.ps1`: ① RAG 답변 평가(Claude 구독) ② 임베딩 검색 비교 ③ Ollama 모델 평가 + 비교표 ④ 리포트 갱신. `-Step 1`처럼 하나씩도 가능.
+2. D8b: `SentenceTransformerEncoder` (기본 `intfloat/multilingual-e5-small`, 질문/문서 앞에 `query:`/`passage:` 붙임), `eval_retrieval_hybrid.py --embed-model`.
+3. D12: `scripts/compare_providers.py` — 47문항 전체를 돈 기록만 골라 provider별 정답률·'모른다' 비율·인용 정밀도·지어낸 인용·응답 시간 표.
+4. 선택 의존성 `embed` 추가. CI와 README 기본 설치는 `--extra claude`로 바꿨다 (torch 수 GB를 CI가 매번 받지 않게).
+5. 테스트 2개 추가 (최신·전체 실행만 고르기, 질문용 인코더 분리).
+
+### 왜 이렇게 했나
+- **막힌 일을 "Dan이 할 일 최소화"로 푼다**: Dan이 바쁠 때도 명령 한 줄만 치면 결과가 실험 기록과 리포트에 들어간다.
+- **3문항 시험 실행은 비교에서 제외**: `--limit 3`으로 시험한 기록이 비교표에 섞이면 숫자가 엉터리가 된다.
+- **비용은 숫자 대신 설명으로**: 구독·로컬·API는 비용 구조가 달라 "1문항당 원"으로 같이 놓기 어렵다. 표 위에 차이를 적었다.
+
+### 확인 방법
+```powershell
+uv run pytest -q                                        # 70 passed
+powershell -ExecutionPolicy Bypass -File scripts\pc_tasks.ps1 -Step 2   # Dan PC
+```

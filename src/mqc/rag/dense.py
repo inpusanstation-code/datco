@@ -34,8 +34,9 @@ def _normalize(v: np.ndarray) -> np.ndarray:
 
 
 class VectorRetriever:
-    def __init__(self, chunks: list[Chunk], encode: Encoder) -> None:
-        self.chunks, self.encode = chunks, encode
+    def __init__(self, chunks: list[Chunk], encode: Encoder, encode_query: Encoder | None = None):
+        """encode_query: 질문을 문서와 다르게 바꿔야 하는 모델(e5 등)일 때만 따로 준다."""
+        self.chunks, self.encode = chunks, encode_query or encode
         self.matrix = _normalize(np.asarray(encode([c.indexed_text for c in chunks])))
 
     def search(self, query: str, k: int = 5) -> list[Hit]:
@@ -63,3 +64,26 @@ class HybridRetriever:
 
     def search(self, query: str, k: int = 5) -> list[Hit]:
         return rrf([self.bm25.search(query, self.depth), self.vector.search(query, self.depth)], k)
+
+
+class SentenceTransformerEncoder:
+    """진짜 임베딩 모델 (Dan PC용, `uv sync --extra embed` 필요, 처음 실행 때 모델을 내려받는다).
+
+    e5 계열 모델은 질문 앞에 'query: ', 문서 앞에 'passage: '를 붙여야 성능이 제대로 나온다.
+    """
+
+    def __init__(self, model: str = "intfloat/multilingual-e5-small") -> None:
+        from sentence_transformers import SentenceTransformer  # 선택 의존성이라 여기서 import
+
+        self.name = model
+        self.model = SentenceTransformer(model)
+        self.e5 = "e5" in model.lower()
+
+    def __call__(self, texts: Sequence[str]) -> np.ndarray:
+        return self.model.encode(list(texts), normalize_embeddings=True)
+
+    def documents(self) -> Encoder:
+        return lambda t: self([("passage: " if self.e5 else "") + x for x in t])
+
+    def queries(self) -> Encoder:
+        return lambda t: self([("query: " if self.e5 else "") + x for x in t])

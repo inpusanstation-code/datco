@@ -11,7 +11,7 @@ jobs:
         with:
           fetch-depth: 0  # public 점검이 git 기록 전체를 본다
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --all-extras
+      - run: uv sync --extra claude
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q

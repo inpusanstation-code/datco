@@ -14,6 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 claude = ["anthropic>=1.0"]
+embed = ["sentence-transformers>=3.0"]  # Dan PC: 임베딩 검색 (D8b)
 
 [project.scripts]
 mqc = "mqc.cli:main"
