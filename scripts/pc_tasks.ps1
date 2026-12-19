@@ -23,5 +23,9 @@ if ($Step -eq 0 -or $Step -eq 3) {
     Remove-Item Env:MQC_LLM_MODEL
     uv run python scripts/compare_providers.py
 }
+if ($Step -eq 0 -or $Step -eq 4) {
+    Write-Host "== 4) 범용화: SECOM 반도체 데이터 (UCI에서 받기) ==" -ForegroundColor Cyan
+    uv run python scripts/run_secom.py --download
+}
 uv run python scripts/build_report.py
 Write-Host "끝. git add -A; git commit -m '...'; git push 로 결과를 올려 주세요." -ForegroundColor Green

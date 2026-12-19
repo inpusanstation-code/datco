@@ -69,7 +69,7 @@ def evaluate(
     alert[np.argsort(-scores, kind="stable")[:k]] = True
     caught = alert & (y == 1)
     mode_recall = {}
-    for m in FAILURE_MODES:
+    for m in [m for m in FAILURE_MODES if m in test.columns]:  # SECOM 처럼 유형 없는 데이터 지원
         pos = (test[m].to_numpy() == 1) & (y == 1)
         mode_recall[m] = float(caught[pos].mean()) if pos.any() else float("nan")
     return AnomalyMetrics(

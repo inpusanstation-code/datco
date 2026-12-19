@@ -414,3 +414,23 @@ uv run python scripts/eval_retrieval_hybrid.py
 uv run pytest -q                                        # 70 passed
 powershell -ExecutionPolicy Bypass -File scripts\pc_tasks.ps1 -Step 2   # Dan PC
 ```
+
+## 2026-12-19 (토) · G1 · 범용화: SECOM(반도체) 로더와 실험 (실행은 Dan PC)
+
+### 한 일
+1. `src/mqc/data/secom.py`: SECOM 원본 두 파일 읽기, 예상 크기(1,567행·센서 590개·불량 104개) 검사, 시각 순 정렬, 센서 고르기(결측 50% 초과·값 하나뿐인 센서 제외), 시간 순 80/20 분할.
+2. `scripts/run_secom.py`: AI4I와 **같은 평가 규칙**(층화 80/20 × 시드 5개, PR-AUC, 5% 예산 재현율 + 시간 순 분할)으로 IsolationForest / L1 로지스틱 / 그래디언트 부스팅 비교.
+3. `mqc.eval.anomaly.evaluate`가 고장 유형 열이 없는 데이터(SECOM)도 받도록 수정.
+4. 가짜 작은 파일로 테스트 5개 (원본 없이 CI에서 돈다). `pc_tasks.ps1`에 Step 4 추가.
+5. 클라우드에서는 UCI 접속이 막혀 실제 숫자는 아직 없다.
+
+### 왜 이렇게 했나
+- **SECOM을 고른 이유**: AI4I는 합성·센서 5개·라벨이 규칙으로 재현됨. SECOM은 실제 반도체 공정·센서 590개·이름 없음·결측 많음. 정반대 데이터에서도 같은 틀이 통하는지가 "범용성"의 증거다.
+- **센서 고르기를 학습 데이터로만**: 평가 데이터까지 보고 고르면 미래 정보가 새어 들어간다(누수).
+- **크기 검사**: 받은 파일이 잘렸거나 다른 버전이면 바로 멈춘다. AI4I에서 BOM 때문에 겪은 일의 교훈.
+
+### 확인 방법
+```powershell
+uv run pytest -q                                             # 75 passed
+powershell -ExecutionPolicy Bypass -File scripts\pc_tasks.ps1 -Step 4   # Dan PC: 실제 숫자
+```
