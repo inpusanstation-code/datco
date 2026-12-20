@@ -434,3 +434,16 @@ powershell -ExecutionPolicy Bypass -File scripts\pc_tasks.ps1 -Step 2   # Dan PC
 uv run pytest -q                                             # 75 passed
 powershell -ExecutionPolicy Bypass -File scripts\pc_tasks.ps1 -Step 4   # Dan PC: 실제 숫자
 ```
+
+## 2026-12-20 (일) · G2 · 범위 결정: 이미지 이상 탐지는 지금 넣지 않는다
+
+### 한 일
+기획안 7장의 "도면·이미지 이상 탐지 추가 여부 검토"를 끝냈다. 결론은 **보류**. 후보 데이터(MVTec AD, VisA)의 라이선스·크기·필요 장비를 비교하고, 다시 검토할 조건을 적었다 (PLAN 7장).
+
+### 왜 이렇게 했나
+- **MVTec AD는 비상업(NC) 라이선스**: 회사 지원용 포트폴리오에 쓰기 애매하다. VisA는 CC BY 4.0이지만 GPU·사전학습 모델이 필요하다.
+- **넓이보다 깊이**: 센서·문서·평가가 이어진 지금 구조가 강점이다. 기능을 늘리기보다 Dan PC에서 남은 실측(LLM 답변, 임베딩, SECOM)을 채우는 게 더 가치 있다.
+- **"안 하기로 한 것"도 기록**: 면접에서 "왜 이미지는 없나요?"에 이유를 말할 수 있다.
+
+### 확인 방법
+- 코드 변경 없음. 테스트 75개 그대로.
