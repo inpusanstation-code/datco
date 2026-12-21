@@ -112,6 +112,23 @@ def main() -> None:
                 f"<td class=num>{m['recall']:.3f}</td><td class=num>{m['mrr']:.3f}</td></tr>"
             )
     ret.append("</tbody></table>")
+    hyb = [
+        "<table><thead><tr><th>방식 (k=5)</th><th class=num>hit@5</th><th class=num>recall@5</th>"
+        "<th class=num>MRR</th><th class=num>여러 조항 recall@5</th></tr></thead><tbody>"
+    ]
+    for n, label in [
+        ("rag_retrieval_lsa_k5", "LSA 벡터"),
+        ("rag_retrieval_hybrid_rrf_k5", "하이브리드 (BM25+LSA, RRF)"),
+        ("rag_retrieval_embed_k5", "임베딩 (e5)"),
+        ("rag_retrieval_hybrid_embed_rrf_k5", "하이브리드 (BM25+임베딩)"),
+    ]:
+        m = runs.get(n, {}).get("metrics")
+        if m:
+            hyb.append(
+                f"<tr><td>{label}</td><td class=num>{m['hit']:.3f}</td><td class=num>{m['recall']:.3f}</td>"
+                f"<td class=num>{m['mrr']:.3f}</td><td class=num>{m['multi_recall']:.3f}</td></tr>"
+            )
+    hyb.append("</tbody></table>")
     answer_runs = [r for r in runs.values() if r["name"] == "rag_answer_eval"]
     answer_note = (
         "<p>아직 실행 전 (LLM이 있는 환경에서 <code>scripts/eval_rag.py</code>)</p>"
@@ -145,6 +162,9 @@ def main() -> None:
 <h2>2. 문서 검색 (BM25, 조항 단위)</h2>
 <p>평가 질문 47개 중 답이 있는 41개. 여러 조항을 모아야 하는 질문 8개는 recall@5 0.583으로 약하다 (실패 기록 F7).</p>
 {"".join(ret)}
+<h3>하이브리드 검색 비교</h3>
+<p>여러 조항 질문은 0.583 → 0.688로 올랐지만 1등 정확도(MRR)는 0.898 → 0.875로 내려갔다 (F8, 질문 8개라 작은 차이). Copilot 기본 검색은 BM25.</p>
+{"".join(hyb)}
 <h3>답변 품질 (LLM)</h3>{answer_note}
 
 <h2>3. 연결: 이상 대응 보고서 시나리오</h2>

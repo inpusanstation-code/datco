@@ -447,3 +447,20 @@ powershell -ExecutionPolicy Bypass -File scripts\pc_tasks.ps1 -Step 4   # Dan PC
 
 ### 확인 방법
 - 코드 변경 없음. 테스트 75개 그대로.
+
+## 2026-12-21 (월) · P1 · 정리: 리포트·README·면접 메모에 하이브리드 결과 반영, 경고 제거
+
+### 한 일
+1. 결과 리포트에 "하이브리드 검색 비교" 표 추가 (runs.jsonl에서 자동. Dan PC에서 임베딩을 돌리면 그 줄도 자동으로 생긴다).
+2. README 결과·한계, 면접 메모 Q10에 하이브리드 결과(F8) 반영. "아직 안 한 것" 목록 최신화.
+3. `run_secom.py`의 scikit-learn 사용 중단 예정 경고(`penalty="l1"`) → `l1_ratio=1.0`으로 교체. 테스트 경고 0개.
+
+### 왜 이렇게 했나
+- **문서가 코드보다 늦으면 거짓말이 된다**: README에 "하이브리드 안 함"이라고 남아 있으면 면접관이 코드와 다른 걸 보게 된다.
+- **경고를 미루지 않기**: 오늘의 경고는 다음 버전의 오류다. 라이브러리를 올렸을 때 갑자기 깨지지 않게 미리 고친다.
+
+### 확인 방법
+```powershell
+uv run pytest -q                          # 75 passed, 경고 없음
+uv run python scripts/build_report.py     # 리포트에 하이브리드 표
+```

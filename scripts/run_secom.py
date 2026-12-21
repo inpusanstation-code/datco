@@ -37,7 +37,7 @@ MODELS = {
             SimpleImputer(strategy="median"),
             StandardScaler(),
             LogisticRegression(
-                penalty="l1", C=0.05, solver="liblinear", class_weight="balanced", random_state=s
+                l1_ratio=1.0, C=0.05, solver="liblinear", class_weight="balanced", random_state=s
             ),
         ),
         "센서 수백 개 중 소수만 중요하다면 L1(쓸모없는 센서 가중치를 0으로)이 유리하다",
