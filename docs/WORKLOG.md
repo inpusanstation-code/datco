@@ -464,3 +464,19 @@ powershell -ExecutionPolicy Bypass -File scripts\pc_tasks.ps1 -Step 4   # Dan PC
 uv run pytest -q                          # 75 passed, 경고 없음
 uv run python scripts/build_report.py     # 리포트에 하이브리드 표
 ```
+
+## 2026-12-22 (화) · P2 · 최고 모델은 무엇을 보나: 순열 중요도
+
+### 한 일
+1. `scripts/run_importance.py`: 그래디언트 부스팅 + 물리 변수 모델에서 열 하나씩 섞어 PR-AUC 하락을 잰다 (시드 5개 × 5번). → `docs/results/importance.md`, runs.jsonl 1건.
+2. 결과: rpm 0.315 > 온도차 0.270 > 동력 0.236 > 마모×토크 0.196 > 공구 마모 0.039 > 제품 등급 0.025 > 토크·공정 온도·외기 온도 ≈ 0. 가설 일부 틀림 → F9.
+
+### 왜 이렇게 했나
+- **면접 단골 질문 "모델이 뭘 보고 판단하나요?"**: 부스팅은 계수가 없어서 직접 재야 한다. 순열 중요도는 어떤 모델에도 쓸 수 있고 설명이 쉽다.
+- **학습 데이터가 아니라 평가 데이터로**: 학습 데이터에서 재면 외운 패턴까지 중요하다고 나온다.
+- **트리 자체 중요도 대신**: 트리 모델의 기본 중요도는 값 종류가 많은 열을 과대평가하는 경향이 있다.
+
+### 확인 방법
+```powershell
+uv run python scripts/run_importance.py   # 약 15초
+```
