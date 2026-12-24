@@ -496,3 +496,18 @@ uv run python scripts/run_importance.py   # 약 15초
 uv run pytest -q                   # 76 passed
 uv run python scripts/run_cost.py  # 약 15초
 ```
+
+## 2026-12-24 (목) · P4 · 위험 점수는 확률인가: 보정 점검
+
+### 한 일
+1. `scripts/run_calibration.py`: 학습 데이터 20%로 등위 회귀 보정을 만들고, 보정 전후 Brier·PR-AUC·구간별 실제 고장률을 비교 (시드 5개). → `docs/results/calibration.md`, runs.jsonl 1건.
+2. 결과: 가설 틀림 (F10). 점수는 이미 실제 고장률과 비슷했고(0.031 vs 0.034), 보정은 PR-AUC를 0.892 → 0.852로 깎았다. Copilot은 보정하지 않기로 결정.
+
+### 왜 이렇게 했나
+- **보고서에 "위험 점수 0.898"이라고 쓰면 사람은 90%로 읽는다**. 그렇게 읽어도 되는지 확인해야 했다.
+- **결과가 나빠도 기록**: "보정하면 좋아진다"는 흔한 상식이 이 데이터에선 틀렸다. 왜 틀렸는지(가운데 구간 표본 부족)까지 적어야 같은 실수를 안 한다.
+
+### 확인 방법
+```powershell
+uv run python scripts/run_calibration.py   # 약 15초
+```
