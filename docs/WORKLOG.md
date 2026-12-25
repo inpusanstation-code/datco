@@ -511,3 +511,20 @@ uv run python scripts/run_cost.py  # 약 15초
 ```powershell
 uv run python scripts/run_calibration.py   # 약 15초
 ```
+
+## 2026-12-25 (금) · P5 · 리포트·README에 운영 관점 결과 반영 + 복습 노트
+
+### 한 일
+1. 결과 리포트에 "4. 운영 관점" 절 추가: 순열 중요도 표, 비용 기반 예산 표, 확률 보정 결과 (모두 runs.jsonl에서 자동).
+2. 리포트 안 시나리오 표의 깨진 링크(.md 파일 링크) 제거. 시나리오 본문은 바로 아래 펼침에 있다.
+3. README 결과에 "운영 관점 점검" 세 줄 추가.
+4. 학습 노트 20: 지금까지 노트 19편을 한 장에 묶은 복습 노트.
+
+### 왜 이렇게 했나
+- P2~P4 결과가 결과 파일에만 있고 리포트·README에 없으면 면접관은 못 본다 (노트 16의 교훈).
+- 노트가 20편 가까이 되면 처음부터 다시 읽기 어렵다. 면접 직전에 한 장으로 훑을 수 있어야 한다.
+
+### 확인 방법
+```powershell
+uv run python scripts/build_report.py; start docs/report/index.html
+```

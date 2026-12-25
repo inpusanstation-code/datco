@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 
 from mqc.report import md_to_html
@@ -136,9 +137,47 @@ def main() -> None:
         else "<p>" + html.escape(answer_runs[-1]["conclusion"]) + "</p>"
     )
 
+    ops = ""
+    imp = runs.get("importance_gb_physics", {}).get("metrics")
+    if imp:
+        top = sorted(
+            ((k[5:], v) for k, v in imp.items() if k.startswith("drop_")), key=lambda x: -x[1]
+        )
+        ops += (
+            "<h3>모델은 무엇을 보나 (순열 중요도, PR-AUC 하락)</h3><table><thead><tr><th>열</th>"
+            "<th class=num>하락</th></tr></thead><tbody>"
+            + "".join(
+                f"<tr><td><code>{c}</code></td><td class=num>{v:.3f}</td></tr>" for c, v in top
+            )
+            + "</tbody></table><p>원시 회전수가 1위: 열 방출 고장 규칙이 rpm을 직접 쓴다 (F9).</p>"
+        )
+    cost = runs.get("cost_budget_gb_physics", {}).get("metrics")
+    if cost:
+        ops += (
+            "<h3>점검 예산을 비용으로 (놓친 고장 비용 ÷ 점검 비용 → 비용 최소 예산)</h3><table><thead><tr>"
+            "<th>비용 비율</th><th class=num>최적 예산</th></tr></thead><tbody>"
+            + "".join(
+                f"<tr><td>{k.removeprefix('best_budget_ratio')}배</td><td class=num>{v:.1%}</td></tr>"
+                for k, v in cost.items()
+            )
+            + "</tbody></table>"
+        )
+    cal = runs.get("calibration_gb_physics", {}).get("metrics")
+    if cal:
+        ops += (
+            f"<h3>위험 점수는 확률인가</h3><p>보정 전 평균 점수 {cal['raw_mean_score']:.3f} (실제 고장률 0.034). "
+            f"등위 회귀 보정은 Brier {cal['raw_brier']:.4f}→{cal['isotonic_brier']:.4f}로 조금 좋아졌지만 "
+            f"PR-AUC {cal['raw_pr_auc']:.3f}→{cal['isotonic_pr_auc']:.3f}로 떨어져 쓰지 않았다 (F10).</p>"
+        )
     scen = ""
     if (SCENARIOS / "README.md").exists():
-        scen += md_to_html((SCENARIOS / "README.md").read_text(encoding="utf-8").split("\n", 1)[1])
+        scen += md_to_html(
+            re.sub(
+                r"\[(.+?)\]\(.+?\)",
+                r"\1",
+                (SCENARIOS / "README.md").read_text(encoding="utf-8").split("\n", 1)[1],
+            )
+        )  # 아래에 펼침으로 들어가므로 링크 제거
         for p in sorted(SCENARIOS.glob("[0-9]*.md")):
             scen += (
                 f"<details><summary>{html.escape(p.stem)}</summary>"
@@ -170,7 +209,10 @@ def main() -> None:
 <h2>3. 연결: 이상 대응 보고서 시나리오</h2>
 {scen}
 
-<h2>4. 한계</h2>
+<h2>4. 운영 관점</h2>
+{ops}
+
+<h2>5. 한계</h2>
 <ul><li>AI4I는 합성 데이터라 고장 유형 3개가 공개된 규칙으로 100% 재현된다. 실제 공장 성능을 뜻하지 않는다.</li>
 <li>문서와 평가 질문은 AI(Claude)가 작성한 가상 문서다. 같은 AI로 답하고 채점하면 점수가 부풀 수 있다.</li>
 <li>공구 마모 고장(TWF)과 원인 불명 고장(RNF)은 센서로 시점을 예측할 수 없다 (오류 분석).</li></ul>
