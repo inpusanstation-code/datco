@@ -528,3 +528,18 @@ uv run python scripts/run_calibration.py   # 약 15초
 ```powershell
 uv run python scripts/build_report.py; start docs/report/index.html
 ```
+
+## 2026-12-26 (토) · P6 · 센서가 조금 틀어지면? (견고성 시험)
+
+### 한 일
+1. `scripts/run_drift.py`: 깨끗한 데이터로 학습하고, 평가 데이터에만 센서 오차 5종(온도 ±1 K, 회전수 ±1% 잡음, 토크 +5%, 마모 +10분)을 넣어 PR-AUC 변화를 쟀다 (시드 5개). → `docs/results/drift.md`, runs.jsonl 1건.
+2. 결과: 온도 1 K 치우침만으로 0.891 → 0.633. 가설 일부 틀림(회전수 잡음도 −0.065) → F11. PLAN 7-1에 "입력 드리프트 감시" 과제 추가, 면접 Q7-2.
+
+### 왜 이렇게 했나
+- **현장 센서는 늘 조금씩 틀어진다**. 깨끗한 평가 점수만으로는 "현장에서 될까?"에 답할 수 없다.
+- **결과가 나빠도 그대로 보여 준다**: 이 숫자를 먼저 말하는 지원자가 "0.891"만 말하는 지원자보다 믿음직하다.
+
+### 확인 방법
+```powershell
+uv run python scripts/run_drift.py   # 약 15초
+```
